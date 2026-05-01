@@ -1,0 +1,73 @@
+{
+  "page_meta": [
+    {"page_number": 1},
+    {"page_number": 2},
+    {"page_number": 3}
+  ],
+  "per_page_raw_values": [
+    {
+      "document_kind": "Facture",
+      "supplier_name": "FOURNISSEUR ANONYME A",
+      "supplier_siren": "12345678900012",
+      "supplier_tva_no": "FRAB123456789",
+      "supplier_address": "1 RUE ANONYME 75000 PARIS",
+      "invoice_number": "ANON-2026-0002",
+      "invoice_date": "2026-04-02",
+      "amount_ht": null,
+      "tva_rate": "20",
+      "tva_amount": null,
+      "amount_ttc": null,
+      "currency": "EUR",
+      "line_items": [
+        {
+          "description": "Audit anonyme initial",
+          "quantity": "1",
+          "unit_price": "120.00",
+          "amount": "120.00",
+          "tva_rate": "20"
+        }
+      ],
+      "parsing_confidence": "medium"
+    },
+    {
+      "document_kind": "Facture",
+      "supplier_name": "FOURNISSEUR ANONYME B",
+      "supplier_siren": "12345678900012",
+      "supplier_tva_no": "FRAB123456789",
+      "supplier_address": "1 RUE ANONYME 75000 PARIS",
+      "invoice_number": "ANON-2026-0002",
+      "invoice_date": "2026-04-02",
+      "amount_ht": null,
+      "tva_rate": "20",
+      "tva_amount": null,
+      "amount_ttc": null,
+      "currency": "EUR",
+      "line_items": [
+        {
+          "description": "Audit anonyme suite",
+          "quantity": "1",
+          "unit_price": "130.00",
+          "amount": "130.00",
+          "tva_rate": "20"
+        }
+      ],
+      "parsing_confidence": "medium"
+    },
+    {
+      "document_kind": "Facture",
+      "supplier_name": "FOURNISSEUR ANONYME B",
+      "supplier_siren": "12345678900012",
+      "supplier_tva_no": "FRAB123456789",
+      "supplier_address": "1 RUE ANONYME 75000 PARIS",
+      "invoice_number": "ANON-2026-0002",
+      "invoice_date": "2026-04-02",
+      "amount_ht": "250.00",
+      "tva_rate": "20",
+      "tva_amount": "50.00",
+      "amount_ttc": "300.00",
+      "currency": "EUR",
+      "line_items": [],
+      "parsing_confidence": "medium"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "sample_id": "non_ocr_classification_fail_v1",
+  "module": "classification",
+  "owner": "finance-platform",
+  "maintenance_context": "20260418-05 module pipeline telemetry baseline",
+  "trigger_tags": [
+    "telemetry_change",
+    "release"
+  ],
+  "input": {
+    "company_id": "benchmark-company",
+    "role": "finance",
+    "channel": "desktop",
+    "task_state": "failed",
+    "verification_status": "FAIL",
+    "tool_name": "classify_transactions",
+    "job_id": "job-non-ocr-classification-fail-v1",
+    "business_ref_type": "classification_batch",
+    "business_ref_id": "classification-batch-fail-v1",
+    "occurred_at": "2026-04-18T08:01:00Z",
+    "prompt_id": "classification.classify_transactions",
+    "prompt_version": "2026-04-18.v1",
+    "prompt_path": "backend/prompts/tasks/reconciliation/classify_transactions.md",
+    "prompt_status": "completed",
+    "reason_codes": [
+      "classification.coverage_low"
+    ],
+    "reason_code": "classification.coverage_low",
+    "latency_ms": 520,
+    "model_version": "claude-opus-4-6",
+    "token_in": 200,
+    "token_out": 20,
+    "result_ref_id": "classification-result-fail-v1"
+  },
+  "expected_telemetry": {
+    "latency_ms": 520,
+    "cost_usd": "0.0015000000",
+    "verification_status": "FAIL",
+    "reason_codes": [
+      "classification.coverage_low"
+    ]
+  }
+}

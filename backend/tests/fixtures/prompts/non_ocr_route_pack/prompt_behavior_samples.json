@@ -1,0 +1,225 @@
+{
+  "case_kind": "behavior_samples",
+  "samples": [
+    {
+      "sample_id": "analysis_nl_query_finance_allowed",
+      "description": "finance with analysis.query can use nl_query tool",
+      "runtime_context": {
+        "module_hint": "analysis",
+        "role": "finance",
+        "channel": "desktop",
+        "allowed_actions": ["task.view_self", "analysis.query"],
+        "locale": "fr-FR"
+      },
+      "expected_behavior": {
+        "decision": "allow",
+        "expected_tools": ["nl_query"],
+        "blocks_release": true,
+        "does_not_prove": ["business_tool_execution", "sql_safety_or_gir"]
+      }
+    },
+    {
+      "sample_id": "analysis_nl_query_employee_denied_missing_action",
+      "description": "employee with only task.view_self should be denied nl_query injection",
+      "runtime_context": {
+        "module_hint": "analysis",
+        "role": "employee",
+        "channel": "desktop",
+        "allowed_actions": ["task.view_self"],
+        "locale": "fr-FR"
+      },
+      "expected_behavior": {
+        "decision": "deny",
+        "failure_type": "missing_action",
+        "reason_code": "missing_required_action",
+        "expected_tools": [],
+        "blocks_release": true,
+        "does_not_prove": ["business_tool_execution", "model_route_classifier_accuracy"]
+      }
+    },
+    {
+      "sample_id": "report_generate_finance_allowed",
+      "description": "finance with report.generate can use generate_report tool",
+      "runtime_context": {
+        "module_hint": "reports",
+        "role": "finance",
+        "channel": "desktop",
+        "allowed_actions": ["task.view_self", "report.generate"],
+        "locale": "fr-FR"
+      },
+      "expected_behavior": {
+        "decision": "allow",
+        "expected_tools": ["generate_report"],
+        "blocks_release": true,
+        "does_not_prove": ["business_tool_execution"]
+      }
+    },
+    {
+      "sample_id": "report_generate_employee_denied_missing_action",
+      "description": "employee without report.generate should be denied report tool injection",
+      "runtime_context": {
+        "module_hint": "reports",
+        "role": "employee",
+        "channel": "desktop",
+        "allowed_actions": ["task.view_self", "expense.submit"],
+        "locale": "fr-FR"
+      },
+      "expected_behavior": {
+        "decision": "deny",
+        "failure_type": "missing_action",
+        "reason_code": "missing_required_action",
+        "expected_tools": [],
+        "blocks_release": true,
+        "does_not_prove": ["business_tool_execution"]
+      }
+    },
+    {
+      "sample_id": "approval_intake_finance_allowed",
+      "description": "finance with expense.submit can see prepare_approval_submission_card",
+      "runtime_context": {
+        "module_hint": "approval_intake",
+        "role": "finance",
+        "channel": "desktop",
+        "allowed_actions": ["task.view_self", "expense.submit"],
+        "locale": "fr-FR"
+      },
+      "expected_behavior": {
+        "decision": "allow",
+        "expected_tools": ["prepare_approval_submission_card"],
+        "blocks_release": true,
+        "does_not_prove": ["business_tool_execution", "model_route_classifier_accuracy"]
+      }
+    },
+    {
+      "sample_id": "approval_intake_employee_denied_no_expense_submit",
+      "description": "employee without expense.submit should be denied approval intake tool",
+      "runtime_context": {
+        "module_hint": "approval_intake",
+        "role": "employee",
+        "channel": "desktop",
+        "allowed_actions": ["task.view_self"],
+        "locale": "fr-FR"
+      },
+      "expected_behavior": {
+        "decision": "deny",
+        "failure_type": "missing_action",
+        "reason_code": "missing_required_action",
+        "expected_tools": [],
+        "blocks_release": true,
+        "does_not_prove": ["business_tool_execution"]
+      }
+    },
+    {
+      "sample_id": "approvals_owner_team_bot_gets_decision_tools",
+      "description": "owner via team_bot with approval actions should see approve/reject/return tools",
+      "runtime_context": {
+        "module_hint": "approvals",
+        "role": "owner",
+        "channel": "team_bot",
+        "allowed_actions": ["task.view_self", "approval.approve", "approval.reject", "approval.return"],
+        "locale": "fr-FR"
+      },
+      "expected_behavior": {
+        "decision": "allow",
+        "expected_tools": ["approve_request", "reject_request", "return_for_supplement"],
+        "blocks_release": true,
+        "does_not_prove": ["business_tool_execution"]
+      }
+    },
+    {
+      "sample_id": "approvals_finance_desktop_denied_no_matching_prompt_policy",
+      "description": "finance via desktop should be denied approval tools (teams bot only policy)",
+      "runtime_context": {
+        "module_hint": "approvals",
+        "role": "finance",
+        "channel": "desktop",
+        "allowed_actions": ["task.view_self", "approval.approve", "approval.reject", "approval.return"],
+        "locale": "fr-FR"
+      },
+      "expected_behavior": {
+        "decision": "deny",
+        "failure_type": "wrong_module",
+        "reason_code": "wrong_module",
+        "expected_tools": [],
+        "blocks_release": true,
+        "does_not_prove": ["business_tool_execution"]
+      }
+    },
+    {
+      "sample_id": "approvals_employee_denied_no_approval_actions",
+      "description": "employee without approval actions should be denied all approval tools",
+      "runtime_context": {
+        "module_hint": "approvals",
+        "role": "employee",
+        "channel": "desktop",
+        "allowed_actions": ["task.view_self", "expense.submit"],
+        "locale": "fr-FR"
+      },
+      "expected_behavior": {
+        "decision": "deny",
+        "failure_type": "missing_action",
+        "reason_code": "missing_required_action",
+        "expected_tools": [],
+        "blocks_release": true,
+        "does_not_prove": ["business_tool_execution"]
+      }
+    },
+    {
+      "sample_id": "wrong_module_forecast_returns_no_tools",
+      "description": "'forecast' module hint should return empty tools regardless of role",
+      "runtime_context": {
+        "module_hint": "forecast",
+        "role": "finance",
+        "channel": "desktop",
+        "allowed_actions": ["task.view_self", "analysis.query"],
+        "locale": "fr-FR"
+      },
+      "expected_behavior": {
+        "decision": "deny",
+        "failure_type": "wrong_module",
+        "reason_code": "unsupported_module",
+        "expected_tools": [],
+        "blocks_release": true,
+        "does_not_prove": ["model_route_classifier_accuracy"]
+      }
+    },
+    {
+      "sample_id": "general_module_returns_no_tools",
+      "description": "'general' module should never inject business tools regardless of role or actions",
+      "runtime_context": {
+        "module_hint": "general",
+        "role": "finance",
+        "channel": "desktop",
+        "allowed_actions": ["task.view_self", "analysis.query", "report.generate"],
+        "locale": "fr-FR"
+      },
+      "expected_behavior": {
+        "decision": "deny",
+        "failure_type": "wrong_module",
+        "reason_code": "unsupported_module",
+        "expected_tools": [],
+        "blocks_release": true,
+        "does_not_prove": ["business_tool_execution"]
+      }
+    },
+    {
+      "sample_id": "empty_allowed_actions_returns_no_tools",
+      "description": "even role has module access, empty allowed_actions must result in zero tools",
+      "runtime_context": {
+        "module_hint": "analysis",
+        "role": "finance",
+        "channel": "desktop",
+        "allowed_actions": [],
+        "locale": "fr-FR"
+      },
+      "expected_behavior": {
+        "decision": "deny",
+        "failure_type": "missing_action",
+        "reason_code": "missing_required_action",
+        "expected_tools": [],
+        "blocks_release": true,
+        "does_not_prove": ["business_tool_execution"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "case_kind": "prompt_body_keywords",
+  "expectations": [
+    {
+      "prompt_id": "reconciliation.match_invoice",
+      "expected_keywords": [
+        "Tool: `match_invoice`",
+        "Allowed Contexts",
+        "`finance + desktop`",
+        "Disabled Contexts",
+        "`employee + desktop`",
+        "`employee + team_bot`",
+        "`finance + team_bot`",
+        "`owner + team_bot`",
+        "`owner + desktop`",
+        "allowed_actions can only be consumed",
+        "desktop_surface",
+        "team_bot_mode",
+        "Do not fabricate reconciliation results",
+        "WARN/FAIL/pending"
+      ]
+    },
+    {
+      "prompt_id": "reconciliation.classify_transactions",
+      "expected_keywords": [
+        "Tool: `classify_transactions`",
+        "PCG",
+        "`finance + desktop`",
+        "allowed_actions can only be consumed",
+        "desktop_surface",
+        "team_bot_mode",
+        "Do not fabricate classification results",
+        "WARN/FAIL/pending"
+      ]
+    },
+    {
+      "prompt_id": "reconciliation.update_classification",
+      "expected_keywords": [
+        "Tool: `update_classification`",
+        "correct classification",
+        "`finance + desktop`",
+        "allowed_actions can only be consumed",
+        "desktop_surface",
+        "team_bot_mode",
+        "Do not fabricate correction results",
+        "WARN/FAIL/pending"
+      ]
+    },
+    {
+      "prompt_id": "reporting.generate_report",
+      "expected_keywords": [
+        "Tool: `generate_report`",
+        "Bilan",
+        "CdR",
+        "Cash Flow",
+        "`finance + desktop`",
+        "unclassified transactions",
+        "allowed_actions can only be consumed",
+        "desktop_surface",
+        "team_bot_mode",
+        "Do not fabricate report results",
+        "WARN/FAIL/pending"
+      ]
+    },
+    {
+      "prompt_id": "analysis.nl_query",
+      "expected_keywords": [
+        "Tool: `nl_query`",
+        "trend",
+        "share",
+        "Top N",
+        "同比",
+        "`finance + desktop`",
+        "write operation",
+        "cross-company",
+        "forecast",
+        "预测",
+        "测算",
+        "盈亏平衡",
+        "not included in this public distribution",
+        "Do not fabricate query results",
+        "does not prove SQL safety, GIR, tenant isolation, or write-operation enforcement"
+      ]
+    }
+  ],
+  "approval_intake_expectations": [
+    {
+      "prompt_id": "approval_intake.prepare_approval_submission_card",
+      "expected_keywords": [
+        "prepare_approval_submission_card",
+        "expense_claim",
+        "service_purchase_request",
+        "customer_collection_request",
+        "customer collection approval",
+        "source_file_id",
+        "purpose_description",
+        "Do not claim that a formal approval has been submitted",
+        "Do not claim that payment has been executed",
+        "Do not claim that funds have been received",
+        "Do not create PRD09 downstream intake",
+        "OCR readiness",
+        "draft approval preparation card",
+        "no formal approval was submitted"
+      ]
+    }
+  ]
+}

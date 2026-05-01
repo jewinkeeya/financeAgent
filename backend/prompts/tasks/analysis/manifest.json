@@ -1,0 +1,69 @@
+{
+  "layer_refs": [
+    {
+      "layer_name": "l1_base_policy",
+      "path": "../../layers/l1_base_policy.md"
+    },
+    {
+      "layer_name": "l2_financial_guardrail",
+      "path": "../../layers/l2_financial_guardrail.md"
+    },
+    {
+      "layer_name": "l3_output_contract",
+      "path": "../../layers/l3_output_contract.md"
+    },
+    {
+      "layer_name": "l4_role_policy",
+      "path": "../../layers/l4_role_policy.md"
+    },
+    {
+      "layer_name": "l5_channel_policy",
+      "path": "../../layers/l5_channel_policy.md"
+    },
+    {
+      "layer_name": "l6_module_policy",
+      "path": "../../layers/l6_module_policy.md"
+    },
+    {
+      "layer_name": "l7_tool_policy",
+      "path": "../../layers/l7_tool_policy.md"
+    },
+    {
+      "layer_name": "l8_runtime_context",
+      "path": "../../layers/l8_runtime_context.md"
+    },
+    {
+      "layer_name": "l9_task_verifier",
+      "path": "../../layers/l9_task_verifier.md"
+    },
+    {
+      "layer_name": "l10_memory_summary",
+      "max_chars": 240
+    }
+  ],
+  "prompts": [
+    {
+      "prompt_id": "analysis.nl_query",
+      "prompt_version": "2026-04-16.v1",
+      "module_hint": "analysis",
+      "purpose": "Route owner, finance, and self-scoped employee desktop controlled data-query requests to the nl_query tool while blocking forecast and unsafe query intents.",
+      "path": "nl_query.md",
+      "supported_role": ["owner", "finance", "employee"],
+      "supported_channel": ["desktop"],
+      "supported_contexts": [
+        {
+          "role": "owner",
+          "channel": "desktop"
+        },
+        {
+          "role": "finance",
+          "channel": "desktop"
+        },
+        {
+          "role": "employee",
+          "channel": "desktop"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "case": "provider_empty",
+  "response": {
+    "supplier_name": null,
+    "invoice_number": null,
+    "invoice_date": null,
+    "amount_ttc": null,
+    "currency": null,
+    "line_items": []
+  },
+  "expected_reason_code": "PROVIDER_EMPTY_RESPONSE"
+}

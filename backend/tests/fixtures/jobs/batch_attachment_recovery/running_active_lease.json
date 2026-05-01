@@ -1,0 +1,42 @@
+{
+  "now": "2026-04-26T10:00:00+00:00",
+  "expected_branch": "skip",
+  "expected_recovery_decision": "resume_running",
+  "expected_business_result_written": false,
+  "job": {
+    "id": "job_batch_active",
+    "company_id": "company_demo",
+    "job_type": "batch_attachment_process",
+    "source_channel": "desktop",
+    "initiator_id": "user_finance_1",
+    "business_ref_type": "source_batch",
+    "business_ref_id": "batch_active",
+    "task_state": "running",
+    "verification_status": "pending",
+    "dedupe_key": "batch_attachment_process:batch_active",
+    "job_version": 1,
+    "current_job_item_id": "item_batch_active_1",
+    "attempt_count": 1,
+    "max_attempts": 3,
+    "retryable": true
+  },
+  "items": [
+    {
+      "id": "item_batch_active_1",
+      "job_id": "job_batch_active",
+      "item_key": "f001",
+      "seq_no": 1,
+      "task_state": "running",
+      "job_version": 1,
+      "resume_target": "file_batch_1",
+      "attempt_count": 1,
+      "max_attempts": 3,
+      "retryable": true,
+      "lease_owner": "batch_attachment_process:job_batch_active",
+      "lease_expires_at": "2026-04-26T10:01:00+00:00",
+      "heartbeat_at": "2026-04-26T09:59:40+00:00",
+      "last_error": null
+    }
+  ],
+  "snapshots": {}
+}

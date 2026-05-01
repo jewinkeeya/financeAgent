@@ -1,0 +1,51 @@
+{
+  "chain": "invoice",
+  "sample_id": "ocr_fail_non_formal_invoice_v1",
+  "owner": "finance-platform",
+  "sample_type": "hard_fail_non_formal_document",
+  "source_kind": "invoice_pdf_text_non_formal",
+  "trigger_tags": [
+    "model_upgrade",
+    "prompt_change",
+    "tool_change",
+    "checker_change",
+    "release"
+  ],
+  "input_payload": {
+    "source_file_id": "fixture-ocr-non-formal-invoice",
+    "normalized_values": {
+      "supplier_name": "Studio Example",
+      "invoice_date": "2026-03-19",
+      "amount_ttc": 199.0
+    },
+    "amount_triangle_ok": true,
+    "document_kind": "devis",
+    "legal_risk_flags": []
+  },
+  "expected_outcome": "rejected",
+  "expected_result": {
+    "chain": "invoice",
+    "expected_core_fields": {
+      "supplier_name": "Studio Example",
+      "invoice_date": "2026-03-19",
+      "amount_ttc": 199.0
+    },
+    "expected_verification_status": "FAIL",
+    "expected_required_action_type": "mark_invalid",
+    "expected_reason_codes": [
+      "NON_VOUCHER_DOCUMENT"
+    ]
+  },
+  "expected_verification_status": "FAIL",
+  "expected_required_action_type": "mark_invalid",
+  "expected_reason_codes": [
+    "NON_VOUCHER_DOCUMENT"
+  ],
+  "expected_core_fields": {
+    "supplier_name": "Studio Example",
+    "invoice_date": "2026-03-19",
+    "amount_ttc": 199.0
+  },
+  "failure_type": "non_formal_document",
+  "notes": "Non-formal invoice-like documents keep complete extracted fields for audit, but action matrix must route them to mark_invalid instead of supplemental upload."
+}

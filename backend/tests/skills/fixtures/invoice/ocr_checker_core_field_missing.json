@@ -1,0 +1,14 @@
+{
+  "document_type": "facture",
+  "supplier_name": "Atelier Demo",
+  "supplier_siren": "12345678901234",
+  "supplier_tva_no": "FRAB123456789",
+  "invoice_number": "FAC-2026-002",
+  "invoice_date": "2026-03-18",
+  "amount_ht": 100.0,
+  "tva_rate": 20.0,
+  "tva_amount": 20.0,
+  "amount_ttc": null,
+  "currency": "EUR",
+  "parsing_confidence": "high"
+}

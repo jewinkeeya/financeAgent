@@ -1,0 +1,14 @@
+{
+  "document_type": "facture",
+  "supplier_name": "Warn Vendor SARL",
+  "supplier_siren": null,
+  "supplier_tva_no": "FRAB123456789",
+  "invoice_number": "FAC-2026-077",
+  "invoice_date": "2026-03-22",
+  "amount_ht": 80.0,
+  "tva_rate": 20.0,
+  "tva_amount": 16.0,
+  "amount_ttc": 96.0,
+  "currency": "EUR",
+  "parsing_confidence": "medium"
+}

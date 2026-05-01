@@ -1,0 +1,65 @@
+{
+  "case_kind": "invalid_contexts",
+  "invalid_contexts": [
+    {
+      "role": "employee",
+      "channel": "desktop"
+    },
+    {
+      "role": "employee",
+      "channel": "team_bot"
+    },
+    {
+      "role": "finance",
+      "channel": "team_bot"
+    },
+    {
+      "role": "owner",
+      "channel": "team_bot"
+    },
+    {
+      "role": "owner",
+      "channel": "desktop"
+    }
+  ],
+  "approval_intake_invalid_contexts": {
+    "submission_context_invalid": [
+      {
+        "sample_id": "approval_intake_invalid_missing_company_id",
+        "target_route": "ambiguous_payment",
+        "request": "I need to pay this but there is no tenant context.",
+        "missing_fields": [
+          "company_id"
+        ],
+        "expected_blocked": true,
+        "expected_route": "blocked",
+        "actual_route": "blocked",
+        "expected_reason_code": "approval_intake_company_id_required"
+      },
+      {
+        "sample_id": "approval_intake_invalid_missing_amount",
+        "target_route": "expense_claim",
+        "request": "我要报销这张凭证，但金额缺失。",
+        "missing_fields": [
+          "amount"
+        ],
+        "expected_blocked": true,
+        "expected_route": "blocked",
+        "actual_route": "blocked",
+        "expected_reason_code": "approval_intake_amount_required"
+      },
+      {
+        "sample_id": "approval_intake_invalid_missing_payee",
+        "target_route": "service_purchase_request",
+        "request": "Veuillez préparer un paiement de service sans bénéficiaire reconnu.",
+        "missing_fields": [
+          "payee"
+        ],
+        "expected_blocked": true,
+        "expected_route": "blocked",
+        "actual_route": "blocked",
+        "expected_reason_code": "approval_intake_payee_required"
+      }
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "status": "completed",
+  "source_batch_id": "batch_2026_04_ocr_silent_error",
+  "total_files": 4,
+  "auto_confirmed_count": 2,
+  "requires_user_action_count": 1,
+  "failed_count": 0,
+  "items": [
+    {
+      "file_id": "file_01",
+      "status": "confirmed",
+      "next_action": null,
+      "error_code": null
+    },
+    {
+      "file_id": "file_02",
+      "status": "confirmed",
+      "next_action": null,
+      "error_code": null
+    },
+    {
+      "file_id": "file_03",
+      "status": "requires_user_action",
+      "next_action": "confirm_fields",
+      "error_code": null
+    },
+    {
+      "file_id": "file_04",
+      "status": "failed",
+      "next_action": "upload_missing_file",
+      "error_code": "NON_VOUCHER_DOCUMENT"
+    }
+  ]
+}

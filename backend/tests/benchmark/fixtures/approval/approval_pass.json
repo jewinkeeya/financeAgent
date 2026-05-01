@@ -1,0 +1,39 @@
+{
+  "sample_id": "non_ocr_approval_pass_v1",
+  "module": "approval",
+  "owner": "finance-platform",
+  "maintenance_context": "20260418-05 module pipeline telemetry baseline",
+  "trigger_tags": [
+    "telemetry_change",
+    "release"
+  ],
+  "input": {
+    "company_id": "benchmark-company",
+    "role": "owner",
+    "channel": "desktop",
+    "task_state": "succeeded",
+    "verification_status": "PASS",
+    "tool_name": "approval_precheck_checker",
+    "job_id": "job-non-ocr-approval-pass-v1",
+    "business_ref_type": "approval_ticket",
+    "business_ref_id": "approval-ticket-pass-v1",
+    "occurred_at": "2026-04-18T08:04:00Z",
+    "prompt_id": "approval.precheck",
+    "prompt_version": "2026-04-18.v1",
+    "prompt_path": "backend/prompts/tasks/approvals/precheck.md",
+    "prompt_status": "completed",
+    "reason_codes": [],
+    "reason_code": null,
+    "latency_ms": 710,
+    "model_version": "claude-opus-4-6",
+    "token_in": 500,
+    "token_out": 50,
+    "result_ref_id": "approval-result-pass-v1"
+  },
+  "expected_telemetry": {
+    "latency_ms": 710,
+    "cost_usd": "0.0037500000",
+    "verification_status": "PASS",
+    "reason_codes": []
+  }
+}

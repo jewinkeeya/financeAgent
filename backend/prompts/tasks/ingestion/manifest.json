@@ -1,0 +1,105 @@
+{
+  "schema_version": "ingestion_prompt_manifest.v2",
+  "layer_refs": [
+    {
+      "layer_name": "l2_financial_guardrail",
+      "path": "../../layers/l2_financial_guardrail.md"
+    },
+    {
+      "layer_name": "l3_output_contract",
+      "path": "../../layers/l3_output_contract.md"
+    },
+    {
+      "layer_name": "l7_tool_policy",
+      "path": "../../layers/l7_tool_policy.md"
+    },
+    {
+      "layer_name": "l10_memory_summary",
+      "max_chars": 240
+    }
+  ],
+  "fragments": [
+    {
+      "fragment_id": "l10_memory_summary",
+      "schema_version": "l10_memory_summary.v1",
+      "path": "l10_memory_summary.md"
+    },
+    {
+      "fragment_id": "ocr.result_summary",
+      "schema_version": "1",
+      "path": "result_summary.md"
+    },
+    {
+      "fragment_id": "bank_statement.result_summary",
+      "schema_version": "1",
+      "path": "result_summary.md"
+    }
+  ],
+  "prompts": [
+    {
+      "prompt_id": "ocr.parse_invoice_document",
+      "prompt_version": "2026-04-14.v2",
+      "module_hint": "ocr",
+      "purpose": "Extract structured OCR fields from a source file without inventing missing financial facts.",
+      "path": "parse_invoice_document.md",
+      "supported_role": ["employee", "finance"],
+      "supported_channel": ["team_bot", "desktop"],
+      "supported_contexts": [
+        {
+          "role": "employee",
+          "channel": "team_bot"
+        },
+        {
+          "role": "employee",
+          "channel": "desktop"
+        },
+        {
+          "role": "finance",
+          "channel": "desktop"
+        }
+      ]
+    },
+    {
+      "prompt_id": "ocr.confirm_parsed_fields",
+      "prompt_version": "2026-04-14.v2",
+      "module_hint": "ocr",
+      "purpose": "Help finance confirm OCR fields and capture explicit override metadata before downstream use.",
+      "path": "confirm_parsed_fields.md",
+      "supported_role": ["finance"],
+      "supported_channel": ["desktop"],
+      "supported_contexts": [
+        {
+          "role": "finance",
+          "channel": "desktop"
+        }
+      ]
+    },
+    {
+      "prompt_id": "ocr.parse_bank_statement",
+      "prompt_version": "2026-04-14.v1",
+      "module_hint": "ocr",
+      "purpose": "Extract structured bank statement transactions and checker hints without inventing balances, duplicate outcomes, or persisted results.",
+      "path": "parse_bank_statement.md",
+      "supported_role": ["finance", "owner"],
+      "supported_channel": ["team_bot", "desktop"],
+      "supported_contexts": [
+        {
+          "role": "finance",
+          "channel": "desktop"
+        },
+        {
+          "role": "finance",
+          "channel": "team_bot"
+        },
+        {
+          "role": "owner",
+          "channel": "desktop"
+        },
+        {
+          "role": "owner",
+          "channel": "team_bot"
+        }
+      ]
+    }
+  ]
+}

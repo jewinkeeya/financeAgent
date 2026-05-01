@@ -1,0 +1,48 @@
+{
+  "chain": "statement",
+  "sample_id": "ocr_statement_fail_v1",
+  "owner": "finance-platform",
+  "sample_type": "statement_fail_scanned_pdf",
+  "source_kind": "statement_pdf_scanned",
+  "trigger_tags": [
+    "model_upgrade",
+    "prompt_change",
+    "tool_change",
+    "checker_change",
+    "release"
+  ],
+  "input_payload": {
+    "source_file_id": "fixture-ocr-statement-fail",
+    "file_text": "%PDF-1.7\n1 0 obj\n<< /Type /Catalog >>\n",
+    "file_name": "statement.pdf",
+    "mime_type": "application/pdf"
+  },
+  "expected_outcome": "statement_rejected",
+  "expected_result": {
+    "chain": "statement",
+    "expected_core_fields": {
+      "statement_period_start": null,
+      "statement_period_end": null,
+      "transaction_count": 0,
+      "closing_balance": null
+    },
+    "expected_verification_status": "FAIL",
+    "expected_required_action_type": "mark_invalid",
+    "expected_reason_codes": [
+      "SCANNED_PDF_UNRECOGNIZED"
+    ]
+  },
+  "expected_verification_status": "FAIL",
+  "expected_required_action_type": "mark_invalid",
+  "expected_reason_codes": [
+    "SCANNED_PDF_UNRECOGNIZED"
+  ],
+  "expected_core_fields": {
+    "statement_period_start": null,
+    "statement_period_end": null,
+    "transaction_count": 0,
+    "closing_balance": null
+  },
+  "failure_type": "file_quality",
+  "notes": "Scanned PDF statement parse fails fast and does not emit formal statement values."
+}

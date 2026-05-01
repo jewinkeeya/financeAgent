@@ -1,0 +1,65 @@
+{
+  "layer_refs": [
+    {
+      "layer_name": "l1_base_policy",
+      "path": "../../layers/l1_base_policy.md"
+    },
+    {
+      "layer_name": "l2_financial_guardrail",
+      "path": "../../layers/l2_financial_guardrail.md"
+    },
+    {
+      "layer_name": "l3_output_contract",
+      "path": "../../layers/l3_output_contract.md"
+    },
+    {
+      "layer_name": "l4_role_policy",
+      "path": "../../layers/l4_role_policy.md"
+    },
+    {
+      "layer_name": "l5_channel_policy",
+      "path": "../../layers/l5_channel_policy.md"
+    },
+    {
+      "layer_name": "l6_module_policy",
+      "path": "../../layers/l6_module_policy.md"
+    },
+    {
+      "layer_name": "l7_tool_policy",
+      "path": "../../layers/l7_tool_policy.md"
+    },
+    {
+      "layer_name": "l8_runtime_context",
+      "path": "../../layers/l8_runtime_context.md"
+    },
+    {
+      "layer_name": "l9_task_verifier",
+      "path": "../../layers/l9_task_verifier.md"
+    },
+    {
+      "layer_name": "l10_memory_summary",
+      "max_chars": 240
+    }
+  ],
+  "prompts": [
+    {
+      "prompt_id": "approval.owner_team_bot_decision",
+      "prompt_version": "2026-04-15.v1",
+      "module_hint": "approval",
+      "purpose": "Guide owner or department-head Teams Bot approval replies with explicit decision-needed judgment, owner-only desktop deeplink gating, and high-risk desktop review advice.",
+      "path": "owner_team_bot_decision.md",
+      "supported_role": ["owner", "department_head"],
+      "supported_channel": ["team_bot"],
+      "supported_contexts": [
+        {
+          "role": "owner",
+          "channel": "team_bot"
+        },
+        {
+          "role": "department_head",
+          "channel": "team_bot"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+[build-system]
+requires = ["hatchling>=1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "keeya-finance"
+version = "0.1.0"
+description = "Keeya finance demo monorepo bootstrap"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "cryptography>=42.0.0,<45.0.0",
+  "fastapi>=0.135.3,<0.136.0",
+  "google-genai>=1.0.0,<2.0.0",
+  "httpx>=0.28.1,<0.29.0",
+  "ofxparse>=0.21,<0.22",
+  "pydantic>=2.11.0,<3.0.0",
+  "reportlab>=4.2.0,<5.0.0",
+  "psycopg[binary]>=3.2.12,<4.0.0",
+  "sqlglot>=28.0.0,<29.0.0",
+  "sqlalchemy>=2.0.44,<3.0.0",
+  "uvicorn>=0.38.0,<0.39.0",
+  "pdfplumber>=0.11.4,<0.12.0",
+  "pypdf>=5.0.0,<7.0.0",
+  "python-calamine>=0.6.2,<0.7.0",
+  "pillow-heif>=0.21.0,<1.0.0",
+]
+
+[dependency-groups]
+dev = [
+  "alembic>=1.17.0,<2.0.0",
+  "mypy>=1.18.2,<2.0.0",
+  "pytest>=8.4.2,<9.0.0",
+  "ruff>=0.14.0,<0.15.0",
+]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.hatch.build.targets.wheel]
+packages = [
+  "api/src/keeya_api",
+  "worker/src/keeya_worker",
+  "teams-bot/src/keeya_teams_bot",
+  "migrations",
+  "domain/src/keeya_domain",
+  "skills/src/keeya_skills",
+  "contracts/src/keeya_contracts"
+]
+
+[tool.pytest.ini_options]
+# 中文注释：
+# 显式声明测试文件命名规则，保证 IDE 与 CLI 的测试发现口径一致。
+python_files = ["test_*.py", "*_test.py"]
+pythonpath = [
+  ".",
+  "api/src",
+  "worker/src",
+  "teams-bot/src",
+  "domain/src",
+  "skills/src",
+  "contracts/src"
+]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.isort]
+known-first-party = [
+  "keeya_api",
+  "keeya_contracts",
+  "keeya_domain",
+  "keeya_skills",
+  "keeya_teams_bot",
+  "keeya_worker"
+]
+
+[tool.mypy]
+mypy_path = "api/src:worker/src:teams-bot/src:domain/src:skills/src:contracts/src"
+python_version = "3.11"
+strict = true
+explicit_package_bases = true
+files = [
+  "api/src",
+  "worker/src",
+  "teams-bot/src",
+  "domain/src",
+  "skills/src",
+  "contracts/src",
+  "migrations",
+  "tests"
+]

@@ -1,0 +1,18 @@
+version: "nl2sql_semantic_v1"
+dimensions:
+  month:
+    zh_name: "月份"
+    expression: "DATE_TRUNC('month', booked_at)"
+    sortable: true
+  counterparty:
+    zh_name: "商户/往来方"
+    expression: "COALESCE(counterparty_name, 'UNKNOWN')"
+    sortable: true
+  currency:
+    zh_name: "币种"
+    expression: "currency"
+    sortable: true
+  pcg_code:
+    zh_name: "PCG 科目"
+    expression: "classifications.pcg_code"
+    sortable: true

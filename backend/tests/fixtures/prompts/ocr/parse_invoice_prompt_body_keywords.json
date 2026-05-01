@@ -1,0 +1,28 @@
+{
+  "sample_id": "ocr_parse_invoice_employee_team_bot_prompt_body_keywords",
+  "prompt_id": "ocr.parse_invoice_document",
+  "role": "employee",
+  "channel": "team_bot",
+  "case_kind": "prompt_body_keywords",
+  "expected_keywords": [
+    "raw_values",
+    "normalized_values",
+    "confirmed_values",
+    "verification_status",
+    "reason_codes",
+    "required_action_type",
+    "failure_type",
+    "checker_message",
+    "supplier_name",
+    "invoice_date",
+    "amount_ttc",
+    "employee + desktop",
+    "European VAT",
+    "tax jurisdiction",
+    "line_items",
+    "team_bot_mode",
+    "desktop_surface",
+    "WARN`/`FAIL` must not say `已完成`",
+    "Do not fabricate"
+  ]
+}

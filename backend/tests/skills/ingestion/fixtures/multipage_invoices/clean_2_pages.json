@@ -1,0 +1,65 @@
+{
+  "page_meta": [
+    {"page_number": 1},
+    {"page_number": 2}
+  ],
+  "per_page_raw_values": [
+    {
+      "document_kind": "Facture",
+      "supplier_name": "FOURNISSEUR ANONYME SAS",
+      "supplier_siren": "12345678900012",
+      "supplier_tva_no": "FRAB123456789",
+      "supplier_address": "1 RUE ANONYME 75000 PARIS",
+      "invoice_number": "ANON-2026-0001",
+      "invoice_date": "2026-04-01",
+      "amount_ht": null,
+      "tva_rate": "20",
+      "tva_amount": null,
+      "amount_ttc": null,
+      "currency": "EUR",
+      "line_items": [
+        {
+          "description": "Prestation anonyme A",
+          "quantity": "1",
+          "unit_price": "100.00",
+          "amount": "100.00",
+          "tva_rate": "20"
+        },
+        {
+          "description": "Prestation anonyme B",
+          "quantity": "1",
+          "unit_price": "50.00",
+          "amount": "50.00",
+          "tva_rate": "20"
+        }
+      ],
+      "parsing_confidence": "high",
+      "parsing_notes": "page 1 anonymized fixture"
+    },
+    {
+      "document_kind": "Facture",
+      "supplier_name": "FOURNISSEUR ANONYME SAS",
+      "supplier_siren": "12345678900012",
+      "supplier_tva_no": "FRAB123456789",
+      "supplier_address": "1 RUE ANONYME 75000 PARIS",
+      "invoice_number": "ANON-2026-0001",
+      "invoice_date": "2026-04-01",
+      "amount_ht": "300.00",
+      "tva_rate": "20",
+      "tva_amount": "60.00",
+      "amount_ttc": "360.00",
+      "currency": "EUR",
+      "line_items": [
+        {
+          "description": "Prestation anonyme C",
+          "quantity": "1",
+          "unit_price": "150.00",
+          "amount": "150.00",
+          "tva_rate": "20"
+        }
+      ],
+      "parsing_confidence": "high",
+      "parsing_notes": "page 2 anonymized fixture"
+    }
+  ]
+}

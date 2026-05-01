@@ -1,0 +1,41 @@
+{
+  "now": "2026-04-26T10:00:00+00:00",
+  "expected_branch": "claim",
+  "expected_recovery_decision": "requeue_keep_identity",
+  "expected_business_result_written": false,
+  "job": {
+    "id": "job_batch_queued",
+    "company_id": "company_demo",
+    "job_type": "batch_attachment_process",
+    "source_channel": "desktop",
+    "initiator_id": "user_finance_1",
+    "business_ref_type": "source_batch",
+    "business_ref_id": "batch_queued",
+    "task_state": "queued",
+    "verification_status": "pending",
+    "dedupe_key": "batch_attachment_process:batch_queued",
+    "job_version": 1,
+    "current_job_item_id": "item_batch_queued_1",
+    "attempt_count": 0,
+    "max_attempts": 3,
+    "retryable": true
+  },
+  "items": [
+    {
+      "id": "item_batch_queued_1",
+      "job_id": "job_batch_queued",
+      "item_key": "f001",
+      "seq_no": 1,
+      "task_state": "queued",
+      "job_version": 1,
+      "resume_target": "file_batch_1",
+      "attempt_count": 0,
+      "max_attempts": 3,
+      "retryable": true,
+      "lease_expires_at": null,
+      "heartbeat_at": null,
+      "last_error": null
+    }
+  ],
+  "snapshots": {}
+}

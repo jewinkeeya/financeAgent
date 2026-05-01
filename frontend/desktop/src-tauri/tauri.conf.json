@@ -1,0 +1,41 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Keeya Finance",
+  "version": "0.1.0",
+  "identifier": "com.keeya.finance",
+  "build": {
+    "frontendDist": "../../web/dist",
+    "devUrl": null,
+    "beforeDevCommand": "pnpm --filter desktop exec node scripts/desktop-web-runner.mjs dev",
+    "beforeBuildCommand": "pnpm --filter desktop exec node scripts/desktop-web-runner.mjs build"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Keeya Finance",
+        "width": 1280,
+        "height": 800,
+        "minWidth": 1024,
+        "minHeight": 720,
+        "center": true,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}

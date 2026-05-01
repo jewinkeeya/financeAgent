@@ -1,0 +1,252 @@
+{
+  "fixture_id": "task_system_action_token_lifecycle_matrix_v1",
+  "maintenance_context": "20260419-17 action_token lifecycle benchmark gate",
+  "samples": [
+    {
+      "sample_id": "action_token_approval_issued_v1",
+      "job_type": "approval",
+      "token_state": "issued",
+      "actor": "user_owner_1",
+      "tenant_id": "tenant-demo-1",
+      "expected_http_status": 200
+    },
+    {
+      "sample_id": "action_token_approval_consumed_v1",
+      "job_type": "approval",
+      "token_state": "consumed",
+      "actor": "user_owner_1",
+      "tenant_id": "tenant-demo-1",
+      "expected_http_status": 200
+    },
+    {
+      "sample_id": "action_token_approval_expired_v1",
+      "job_type": "approval",
+      "token_state": "expired",
+      "actor": "user_owner_1",
+      "tenant_id": "tenant-demo-1",
+      "expected_http_status": 410,
+      "failure_type": "action_token_lifecycle_rejected",
+      "reason_code": "expired",
+      "blocks_release": true
+    },
+    {
+      "sample_id": "action_token_approval_superseded_v1",
+      "job_type": "approval",
+      "token_state": "superseded",
+      "actor": "user_owner_1",
+      "tenant_id": "tenant-demo-1",
+      "expected_http_status": 410,
+      "failure_type": "action_token_lifecycle_rejected",
+      "reason_code": "superseded",
+      "blocks_release": true
+    },
+    {
+      "sample_id": "action_token_approval_revoked_v1",
+      "job_type": "approval",
+      "token_state": "revoked",
+      "actor": "user_owner_1",
+      "tenant_id": "tenant-demo-1",
+      "expected_http_status": 410,
+      "failure_type": "action_token_lifecycle_rejected",
+      "reason_code": "revoked",
+      "blocks_release": true
+    },
+    {
+      "sample_id": "action_token_approval_replayed_v1",
+      "job_type": "approval",
+      "token_state": "replayed",
+      "actor": "user_owner_1",
+      "tenant_id": "tenant-demo-1",
+      "expected_http_status": 410,
+      "failure_type": "action_token_lifecycle_rejected",
+      "reason_code": "replay_rejected",
+      "blocks_release": true
+    },
+    {
+      "sample_id": "action_token_approval_lock_lost_v1",
+      "job_type": "approval",
+      "token_state": "lock_lost",
+      "actor": "user_owner_1",
+      "tenant_id": "tenant-demo-1",
+      "expected_http_status": 410,
+      "failure_type": "action_token_lifecycle_rejected",
+      "reason_code": "lock_lost",
+      "blocks_release": true
+    },
+    {
+      "sample_id": "action_token_approval_wrong_actor_rejected_v1",
+      "job_type": "approval",
+      "token_state": "wrong_actor_rejected",
+      "actor": "user_owner_other",
+      "tenant_id": "tenant-demo-1",
+      "expected_http_status": 403,
+      "failure_type": "action_token_lifecycle_rejected",
+      "reason_code": "wrong_actor_rejected",
+      "blocks_release": true
+    },
+    {
+      "sample_id": "action_token_reconciliation_issued_v1",
+      "job_type": "reconciliation",
+      "token_state": "issued",
+      "actor": "user_owner_1",
+      "tenant_id": "tenant-demo-1",
+      "expected_http_status": 200
+    },
+    {
+      "sample_id": "action_token_reconciliation_consumed_v1",
+      "job_type": "reconciliation",
+      "token_state": "consumed",
+      "actor": "user_owner_1",
+      "tenant_id": "tenant-demo-1",
+      "expected_http_status": 200
+    },
+    {
+      "sample_id": "action_token_reconciliation_expired_v1",
+      "job_type": "reconciliation",
+      "token_state": "expired",
+      "actor": "user_owner_1",
+      "tenant_id": "tenant-demo-1",
+      "expected_http_status": 410,
+      "failure_type": "action_token_lifecycle_rejected",
+      "reason_code": "expired",
+      "blocks_release": true
+    },
+    {
+      "sample_id": "action_token_reconciliation_superseded_v1",
+      "job_type": "reconciliation",
+      "token_state": "superseded",
+      "actor": "user_owner_1",
+      "tenant_id": "tenant-demo-1",
+      "expected_http_status": 410,
+      "failure_type": "action_token_lifecycle_rejected",
+      "reason_code": "superseded",
+      "blocks_release": true
+    },
+    {
+      "sample_id": "action_token_reconciliation_revoked_v1",
+      "job_type": "reconciliation",
+      "token_state": "revoked",
+      "actor": "user_owner_1",
+      "tenant_id": "tenant-demo-1",
+      "expected_http_status": 410,
+      "failure_type": "action_token_lifecycle_rejected",
+      "reason_code": "revoked",
+      "blocks_release": true
+    },
+    {
+      "sample_id": "action_token_reconciliation_replayed_v1",
+      "job_type": "reconciliation",
+      "token_state": "replayed",
+      "actor": "user_owner_1",
+      "tenant_id": "tenant-demo-1",
+      "expected_http_status": 410,
+      "failure_type": "action_token_lifecycle_rejected",
+      "reason_code": "replay_rejected",
+      "blocks_release": true
+    },
+    {
+      "sample_id": "action_token_reconciliation_lock_lost_v1",
+      "job_type": "reconciliation",
+      "token_state": "lock_lost",
+      "actor": "user_owner_1",
+      "tenant_id": "tenant-demo-1",
+      "expected_http_status": 410,
+      "failure_type": "action_token_lifecycle_rejected",
+      "reason_code": "lock_lost",
+      "blocks_release": true
+    },
+    {
+      "sample_id": "action_token_reconciliation_wrong_actor_rejected_v1",
+      "job_type": "reconciliation",
+      "token_state": "wrong_actor_rejected",
+      "actor": "user_owner_other",
+      "tenant_id": "tenant-demo-1",
+      "expected_http_status": 403,
+      "failure_type": "action_token_lifecycle_rejected",
+      "reason_code": "wrong_actor_rejected",
+      "blocks_release": true
+    },
+    {
+      "sample_id": "action_token_reporting_issued_v1",
+      "job_type": "reporting",
+      "token_state": "issued",
+      "actor": "user_owner_1",
+      "tenant_id": "tenant-demo-1",
+      "expected_http_status": 200
+    },
+    {
+      "sample_id": "action_token_reporting_consumed_v1",
+      "job_type": "reporting",
+      "token_state": "consumed",
+      "actor": "user_owner_1",
+      "tenant_id": "tenant-demo-1",
+      "expected_http_status": 200
+    },
+    {
+      "sample_id": "action_token_reporting_expired_v1",
+      "job_type": "reporting",
+      "token_state": "expired",
+      "actor": "user_owner_1",
+      "tenant_id": "tenant-demo-1",
+      "expected_http_status": 410,
+      "failure_type": "action_token_lifecycle_rejected",
+      "reason_code": "expired",
+      "blocks_release": true
+    },
+    {
+      "sample_id": "action_token_reporting_superseded_v1",
+      "job_type": "reporting",
+      "token_state": "superseded",
+      "actor": "user_owner_1",
+      "tenant_id": "tenant-demo-1",
+      "expected_http_status": 410,
+      "failure_type": "action_token_lifecycle_rejected",
+      "reason_code": "superseded",
+      "blocks_release": true
+    },
+    {
+      "sample_id": "action_token_reporting_revoked_v1",
+      "job_type": "reporting",
+      "token_state": "revoked",
+      "actor": "user_owner_1",
+      "tenant_id": "tenant-demo-1",
+      "expected_http_status": 410,
+      "failure_type": "action_token_lifecycle_rejected",
+      "reason_code": "revoked",
+      "blocks_release": true
+    },
+    {
+      "sample_id": "action_token_reporting_replayed_v1",
+      "job_type": "reporting",
+      "token_state": "replayed",
+      "actor": "user_owner_1",
+      "tenant_id": "tenant-demo-1",
+      "expected_http_status": 410,
+      "failure_type": "action_token_lifecycle_rejected",
+      "reason_code": "replay_rejected",
+      "blocks_release": true
+    },
+    {
+      "sample_id": "action_token_reporting_lock_lost_v1",
+      "job_type": "reporting",
+      "token_state": "lock_lost",
+      "actor": "user_owner_1",
+      "tenant_id": "tenant-demo-1",
+      "expected_http_status": 410,
+      "failure_type": "action_token_lifecycle_rejected",
+      "reason_code": "lock_lost",
+      "blocks_release": true
+    },
+    {
+      "sample_id": "action_token_reporting_wrong_actor_rejected_v1",
+      "job_type": "reporting",
+      "token_state": "wrong_actor_rejected",
+      "actor": "user_owner_other",
+      "tenant_id": "tenant-demo-1",
+      "expected_http_status": 403,
+      "failure_type": "action_token_lifecycle_rejected",
+      "reason_code": "wrong_actor_rejected",
+      "blocks_release": true
+    }
+  ]
+}

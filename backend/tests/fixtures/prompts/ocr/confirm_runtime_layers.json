@@ -1,0 +1,33 @@
+{
+  "sample_id": "ocr_confirm_finance_desktop_runtime_layers",
+  "prompt_id": "ocr.confirm_parsed_fields",
+  "role": "finance",
+  "channel": "desktop",
+  "case_kind": "runtime_layers",
+  "runtime_context": {
+    "actor_id": "user_finance_1",
+    "source_channel": "desktop",
+    "locale": "fr-FR",
+    "company_id": "company_demo",
+    "operation": "confirm_parsed_fields"
+  },
+  "expected_layers": {
+    "l4_role_channel_policy": [
+      "supported_contexts=finance:desktop",
+      "allowed_actions=task.view_self,ocr.confirm,ocr.correct"
+    ],
+    "l8_runtime_context": [
+      "desktop_surface=ocr_review",
+      "team_bot_mode=null"
+    ],
+    "l9_task_verification": [
+      "task_state=requires_user_action",
+      "verification_status=pending",
+      "requires_user_action_type=confirm_fields"
+    ]
+  },
+  "expected_assembled_keywords": [
+    "<l9_task_verification>",
+    "requires_user_action_type=confirm_fields"
+  ]
+}

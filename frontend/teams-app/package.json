@@ -1,0 +1,23 @@
+{
+  "name": "teams-app",
+  "version": "0.1.9",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "manifest:generate": "tsx src/cli/generate-manifest.ts --env local",
+    "manifest:generate:dev": "tsx src/cli/generate-manifest.ts --env dev package/manifest.dev.generated.json",
+    "manifest:generate:prod": "tsx src/cli/generate-manifest.ts --env prod package/manifest.prod.generated.json",
+    "package:build:auto": "tsx src/cli/build-package-auto.ts",
+    "package:build": "tsx src/cli/build-package.ts --env local",
+    "package:build:dev": "tsx src/cli/build-package.ts --env dev",
+    "package:build:prod": "tsx src/cli/build-package.ts --env prod",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "24.9.1",
+    "tsx": "^4.20.6",
+    "typescript": "5.9.3",
+    "vitest": "^4.1.4"
+  }
+}

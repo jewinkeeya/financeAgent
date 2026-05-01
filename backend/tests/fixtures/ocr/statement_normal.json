@@ -1,0 +1,44 @@
+{
+  "chain": "statement",
+  "sample_id": "ocr_statement_normal_v1",
+  "owner": "finance-platform",
+  "sample_type": "statement_normal",
+  "source_kind": "statement_pdf_electronic",
+  "trigger_tags": [
+    "model_upgrade",
+    "prompt_change",
+    "tool_change",
+    "checker_change",
+    "release"
+  ],
+  "input_payload": {
+    "source_file_id": "fixture-ocr-statement-normal",
+    "file_text": "Statement period 2024-03-01 to 2024-03-31\nOpening balance 1250.40 EUR\n15/03/2024 CARD SHOP Ref 42 -12.34 EUR\n16/03/2024 CLIENT PAYMENT INV-42 200.00 EUR\n",
+    "file_name": "statement.pdf",
+    "mime_type": "application/pdf"
+  },
+  "expected_outcome": "statement_persisted",
+  "expected_result": {
+    "chain": "statement",
+    "expected_core_fields": {
+      "statement_period_start": "2024-03-15",
+      "statement_period_end": "2024-03-16",
+      "transaction_count": 2,
+      "closing_balance": 1438.06
+    },
+    "expected_verification_status": "PASS",
+    "expected_required_action_type": null,
+    "expected_reason_codes": []
+  },
+  "expected_verification_status": "PASS",
+  "expected_required_action_type": null,
+  "expected_reason_codes": [],
+  "expected_core_fields": {
+    "statement_period_start": "2024-03-15",
+    "statement_period_end": "2024-03-16",
+    "transaction_count": 2,
+    "closing_balance": 1438.06
+  },
+  "failure_type": null,
+  "notes": "Electronic PDF statement parse succeeds with extracted transactions and derived closing balance."
+}

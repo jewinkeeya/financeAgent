@@ -1,0 +1,6 @@
+Etablissement;Date comptable;Date valeur;Intitule operation;Montant debit;Montant credit;Solde apres operation;Reference operation
+Societe Generale;01/03/2026;01/03/2026;ANONYME PRELEVEMENT 0001;0,00;;0,00;SG-ANON-001
+Societe Generale;02/03/2026;02/03/2026;ANONYME VIREMENT 0002;;0,00;0,00;SG-ANON-002
+Societe Generale;03/03/2026;03/03/2026;ANONYME CARTE 0003;0,00;;0,00;SG-ANON-003
+Societe Generale;04/03/2026;04/03/2026;ANONYME FRAIS 0004;0,00;;0,00;SG-ANON-004
+Societe Generale;05/03/2026;05/03/2026;ANONYME REMISE 0005;;0,00;0,00;SG-ANON-005

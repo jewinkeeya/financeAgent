@@ -1,0 +1,26 @@
+version: "nl2sql_semantic_v1"
+metrics:
+  total_expense:
+    zh_name: "总支出"
+    en_name: "total_expense"
+    expression: "SUM(ABS(amount_minor)) FILTER (WHERE amount_minor < 0)"
+    default_currency: "EUR"
+    description: "期间内支出总额，按支出绝对值累计。"
+  total_income:
+    zh_name: "总收入"
+    en_name: "total_income"
+    expression: "SUM(amount_minor) FILTER (WHERE amount_minor > 0)"
+    default_currency: "EUR"
+    description: "期间内收入总额，按正向金额累计。"
+  net_cash_flow:
+    zh_name: "净现金流"
+    en_name: "net_cash_flow"
+    expression: "SUM(amount_minor)"
+    default_currency: "EUR"
+    description: "期间内净现金流，口径为收入减支出。"
+  transaction_count:
+    zh_name: "交易笔数"
+    en_name: "transaction_count"
+    expression: "COUNT(*)"
+    default_currency: "N/A"
+    description: "期间内交易总笔数。"

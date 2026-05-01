@@ -1,0 +1,32 @@
+{
+  "sample_id": "ocr_parse_bank_statement_finance_desktop_runtime_layers",
+  "prompt_id": "ocr.parse_bank_statement",
+  "role": "finance",
+  "channel": "desktop",
+  "case_kind": "runtime_layers",
+  "runtime_context": {
+    "actor_id": "user_finance_1",
+    "source_channel": "desktop",
+    "locale": "fr-FR",
+    "company_id": "company_demo"
+  },
+  "expected_layers": {
+    "l4_role_channel_policy": [
+      "supported_contexts=finance:desktop,finance:team_bot,owner:desktop,owner:team_bot",
+      "allowed_actions=task.view_self,ocr.confirm,ocr.correct"
+    ],
+    "l8_runtime_context": [
+      "source_channel=desktop",
+      "desktop_surface=ocr_review",
+      "team_bot_mode=null"
+    ],
+    "l9_task_verification": [
+      "task_state=pending",
+      "verification_status=pending"
+    ]
+  },
+  "expected_assembled_keywords": [
+    "<l4_role_channel_policy>",
+    "supported_contexts=finance:desktop,finance:team_bot,owner:desktop,owner:team_bot"
+  ]
+}

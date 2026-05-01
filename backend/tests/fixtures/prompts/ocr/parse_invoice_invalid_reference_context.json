@@ -1,0 +1,10 @@
+{
+  "sample_id": "ocr_parse_invoice_finance_team_bot_invalid_context_guard",
+  "prompt_id": "ocr.parse_invoice_document",
+  "role": "finance",
+  "channel": "team_bot",
+  "case_kind": "invalid_context_guard",
+  "guard_target": "resolve_ocr_prompt_reference",
+  "expected_exception_type": "InvalidOcrPromptContextError",
+  "expected_message_fragment": "finance + team_bot"
+}

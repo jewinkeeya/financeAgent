@@ -1,0 +1,17 @@
+{
+  "sample_id": "ocr_parse_invoice_employee_team_bot_reference_metadata",
+  "prompt_id": "ocr.parse_invoice_document",
+  "role": "employee",
+  "channel": "team_bot",
+  "case_kind": "reference_metadata",
+  "expected_reference": {
+    "prompt_version": "2026-04-14.v2",
+    "prompt_path": "backend/prompts/tasks/ingestion/parse_invoice_document.md",
+    "module_hint": "ocr",
+    "supported_contexts": [
+      "employee:team_bot",
+      "employee:desktop",
+      "finance:desktop"
+    ]
+  }
+}

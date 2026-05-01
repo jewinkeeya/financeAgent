@@ -1,0 +1,11 @@
+Date,Libellé,Montant,Balance
+2026-02-01,Frais de tenue de compte,-10.00,990.00
+2026-02-02,Virement entrant,500.00,1490.00
+2026-02-03,Achat fournitures,-23.40,1466.60
+2026-02-04,Abonnement logiciel,-80.00,1386.60
+2026-02-05,Remboursement client,120.00,1506.60
+2026-02-06,CB supermarche,-54.32,1452.28
+2026-02-07,PRLV assurance,-75.00,1377.28
+2026-02-08,Cotisation carte,-12.00,1365.28
+,Versement especes,250.00,1615.28
+2026-02-10,Operation sans montant,,1615.28

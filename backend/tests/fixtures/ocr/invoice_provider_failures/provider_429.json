@@ -1,0 +1,6 @@
+{
+  "case": "provider_quota",
+  "http_status": 429,
+  "message": "quota exceeded by invoice OCR provider",
+  "expected_reason_code": "PROVIDER_QUOTA_EXCEEDED"
+}

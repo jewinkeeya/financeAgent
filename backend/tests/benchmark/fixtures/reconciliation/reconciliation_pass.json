@@ -1,0 +1,39 @@
+{
+  "sample_id": "non_ocr_reconciliation_pass_v1",
+  "module": "reconciliation",
+  "owner": "finance-platform",
+  "maintenance_context": "20260418-05 module pipeline telemetry baseline",
+  "trigger_tags": [
+    "telemetry_change",
+    "release"
+  ],
+  "input": {
+    "company_id": "benchmark-company",
+    "role": "finance",
+    "channel": "desktop",
+    "task_state": "succeeded",
+    "verification_status": "PASS",
+    "tool_name": "match_invoice",
+    "job_id": "job-non-ocr-reconciliation-pass-v1",
+    "business_ref_type": "reconciliation_match",
+    "business_ref_id": "reconciliation-match-pass-v1",
+    "occurred_at": "2026-04-18T08:02:00Z",
+    "prompt_id": "reconciliation.match_invoice",
+    "prompt_version": "2026-04-18.v1",
+    "prompt_path": "backend/prompts/tasks/reconciliation/match_invoice.md",
+    "prompt_status": "completed",
+    "reason_codes": [],
+    "reason_code": null,
+    "latency_ms": 610,
+    "model_version": "claude-opus-4-6",
+    "token_in": 300,
+    "token_out": 30,
+    "result_ref_id": "reconciliation-result-pass-v1"
+  },
+  "expected_telemetry": {
+    "latency_ms": 610,
+    "cost_usd": "0.0022500000",
+    "verification_status": "PASS",
+    "reason_codes": []
+  }
+}

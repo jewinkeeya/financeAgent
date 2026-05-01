@@ -1,0 +1,16 @@
+{
+  "sample_id": "ocr_parse_bank_statement_source_channel_mismatch_guard",
+  "prompt_id": "ocr.parse_bank_statement",
+  "role": "finance",
+  "channel": "desktop",
+  "case_kind": "invalid_context_guard",
+  "guard_target": "build_bank_statement_runtime_context",
+  "runtime_context": {
+    "actor_id": "user_finance_1",
+    "source_channel": "team_bot",
+    "locale": "fr-FR",
+    "company_id": "company_demo"
+  },
+  "expected_exception_type": "InvalidBankStatementRuntimeContextError",
+  "expected_message_fragment": "bank statement intake source_channel must match request channel"
+}

@@ -1,0 +1,5 @@
+{
+  "case": "provider_timeout",
+  "message": "request timed out",
+  "expected_reason_code": "PROVIDER_TIMEOUT"
+}

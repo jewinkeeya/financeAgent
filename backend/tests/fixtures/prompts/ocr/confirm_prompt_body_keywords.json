@@ -1,0 +1,21 @@
+{
+  "sample_id": "ocr_confirm_finance_desktop_prompt_body_keywords",
+  "prompt_id": "ocr.confirm_parsed_fields",
+  "role": "finance",
+  "channel": "desktop",
+  "case_kind": "prompt_body_keywords",
+  "expected_keywords": [
+    "confirmed_fields",
+    "confirmed_values",
+    "override_reason",
+    "confirmation_status",
+    "verification_status",
+    "checker",
+    "follow_up_action",
+    "finance + desktop",
+    "desktop_surface",
+    "team_bot_mode",
+    "WARN`/`FAIL` must not say `已完成`",
+    "employee + desktop"
+  ]
+}

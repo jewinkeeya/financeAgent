@@ -1,0 +1,235 @@
+{
+  "rule_version": "fr_pcg_2026_v1",
+  "report_type": "pnl",
+  "format": "base",
+  "sections": [
+    {
+      "id": "produits_exploitation",
+      "label_fr": "Produits d'exploitation",
+      "lines": [
+        {
+          "id": "ventes_marchandises",
+          "label_fr": "Ventes de marchandises",
+          "line_type": "account_sum",
+          "pcg_accounts": ["707"],
+          "side": "credit",
+          "sign": "positive"
+        },
+        {
+          "id": "production_vendue",
+          "label_fr": "Production vendue",
+          "line_type": "account_sum",
+          "pcg_accounts": ["701", "702", "703", "704", "705", "706"],
+          "side": "credit",
+          "sign": "positive"
+        },
+        {
+          "id": "rrr_accordes",
+          "label_fr": "Rabais, remises, ristournes accordes",
+          "line_type": "account_sum",
+          "pcg_accounts": ["709"],
+          "side": "debit",
+          "sign": "positive"
+        },
+        {
+          "id": "chiffre_affaires_net",
+          "label_fr": "Montant net du chiffre d'affaires",
+          "line_type": "formula",
+          "formula": "ventes_marchandises + production_vendue - rrr_accordes"
+        },
+        {
+          "id": "autres_produits",
+          "label_fr": "Autres produits d'exploitation",
+          "line_type": "account_sum",
+          "pcg_accounts": ["713", "721", "722", "74", "75", "758", "781", "791"],
+          "side": "credit",
+          "sign": "positive"
+        },
+        {
+          "id": "total_produits_exploitation",
+          "label_fr": "Total des produits d'exploitation (I)",
+          "line_type": "subtotal",
+          "formula": "chiffre_affaires_net + autres_produits"
+        }
+      ]
+    },
+    {
+      "id": "charges_exploitation",
+      "label_fr": "Charges d'exploitation",
+      "lines": [
+        {
+          "id": "achats_marchandises",
+          "label_fr": "Achats de marchandises",
+          "line_type": "account_sum",
+          "pcg_accounts": ["607"],
+          "side": "debit",
+          "sign": "positive"
+        },
+        {
+          "id": "achats_matieres_premieres",
+          "label_fr": "Achats de matieres premieres",
+          "line_type": "account_sum",
+          "pcg_accounts": ["601", "602"],
+          "side": "debit",
+          "sign": "positive"
+        },
+        {
+          "id": "autres_achats_charges_ext",
+          "label_fr": "Autres achats et charges externes",
+          "line_type": "account_sum",
+          "pcg_accounts": ["604", "605", "606", "61", "62"],
+          "side": "debit",
+          "sign": "positive"
+        },
+        {
+          "id": "impots_taxes",
+          "label_fr": "Impots, taxes et versements assimiles",
+          "line_type": "account_sum",
+          "pcg_accounts": ["63"],
+          "side": "debit",
+          "sign": "positive"
+        },
+        {
+          "id": "salaires_traitements",
+          "label_fr": "Salaires et traitements",
+          "line_type": "account_sum",
+          "pcg_accounts": ["641", "644", "648"],
+          "side": "debit",
+          "sign": "positive"
+        },
+        {
+          "id": "cotisations_sociales",
+          "label_fr": "Cotisations sociales",
+          "line_type": "account_sum",
+          "pcg_accounts": ["645", "646", "647"],
+          "side": "debit",
+          "sign": "positive"
+        },
+        {
+          "id": "dotations_amort_exploitation",
+          "label_fr": "Dotations aux amortissements et provisions",
+          "line_type": "account_sum",
+          "pcg_accounts": ["681"],
+          "side": "debit",
+          "sign": "positive"
+        },
+        {
+          "id": "autres_charges_exploitation",
+          "label_fr": "Autres charges",
+          "line_type": "account_sum",
+          "pcg_accounts": ["65", "658"],
+          "side": "debit",
+          "sign": "positive"
+        },
+        {
+          "id": "total_charges_exploitation",
+          "label_fr": "Total des charges d'exploitation (II)",
+          "line_type": "subtotal",
+          "formula": "achats_marchandises + achats_matieres_premieres + autres_achats_charges_ext + impots_taxes + salaires_traitements + cotisations_sociales + dotations_amort_exploitation + autres_charges_exploitation"
+        }
+      ]
+    },
+    {
+      "id": "resultat_exploitation_section",
+      "label_fr": "Resultat d'exploitation",
+      "lines": [
+        {
+          "id": "resultat_exploitation",
+          "label_fr": "RESULTAT D'EXPLOITATION",
+          "line_type": "formula",
+          "formula": "total_produits_exploitation - total_charges_exploitation"
+        }
+      ]
+    },
+    {
+      "id": "resultat_financier_section",
+      "label_fr": "Resultat financier",
+      "lines": [
+        {
+          "id": "total_produits_financiers",
+          "label_fr": "Total des produits financiers (V)",
+          "line_type": "account_sum",
+          "pcg_accounts": ["76", "786", "796"],
+          "side": "credit",
+          "sign": "positive"
+        },
+        {
+          "id": "total_charges_financieres",
+          "label_fr": "Total des charges financieres (VI)",
+          "line_type": "account_sum",
+          "pcg_accounts": ["66", "686"],
+          "side": "debit",
+          "sign": "positive"
+        },
+        {
+          "id": "resultat_financier",
+          "label_fr": "RESULTAT FINANCIER",
+          "line_type": "formula",
+          "formula": "total_produits_financiers - total_charges_financieres"
+        },
+        {
+          "id": "resultat_courant_avant_impots",
+          "label_fr": "RESULTAT COURANT AVANT IMPOTS",
+          "line_type": "formula",
+          "formula": "resultat_exploitation + resultat_financier"
+        }
+      ]
+    },
+    {
+      "id": "resultat_exceptionnel_section",
+      "label_fr": "Resultat exceptionnel",
+      "lines": [
+        {
+          "id": "total_produits_exceptionnels",
+          "label_fr": "Total des produits exceptionnels (VII)",
+          "line_type": "account_sum",
+          "pcg_accounts": ["77", "787"],
+          "side": "credit",
+          "sign": "positive"
+        },
+        {
+          "id": "total_charges_exceptionnelles",
+          "label_fr": "Total des charges exceptionnelles (VIII)",
+          "line_type": "account_sum",
+          "pcg_accounts": ["67", "687"],
+          "side": "debit",
+          "sign": "positive"
+        },
+        {
+          "id": "resultat_exceptionnel",
+          "label_fr": "RESULTAT EXCEPTIONNEL",
+          "line_type": "formula",
+          "formula": "total_produits_exceptionnels - total_charges_exceptionnelles"
+        }
+      ]
+    },
+    {
+      "id": "resultat_final_section",
+      "label_fr": "Resultat final",
+      "lines": [
+        {
+          "id": "participation_salaries",
+          "label_fr": "Participation des salaries",
+          "line_type": "account_sum",
+          "pcg_accounts": ["691"],
+          "side": "debit",
+          "sign": "positive"
+        },
+        {
+          "id": "impots_benefices",
+          "label_fr": "Impots sur les benefices",
+          "line_type": "account_sum",
+          "pcg_accounts": ["695", "696"],
+          "side": "debit",
+          "sign": "positive"
+        },
+        {
+          "id": "benefice_ou_perte",
+          "label_fr": "BENEFICE OU PERTE",
+          "line_type": "formula",
+          "formula": "resultat_courant_avant_impots + resultat_exceptionnel - participation_salaries - impots_benefices"
+        }
+      ]
+    }
+  ]
+}

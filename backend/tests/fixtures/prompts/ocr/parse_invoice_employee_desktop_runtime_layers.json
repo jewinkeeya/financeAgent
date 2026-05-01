@@ -1,0 +1,35 @@
+{
+  "sample_id": "ocr_parse_invoice_employee_desktop_runtime_layers",
+  "prompt_id": "ocr.parse_invoice_document",
+  "role": "employee",
+  "channel": "desktop",
+  "case_kind": "runtime_layers",
+  "runtime_context": {
+    "actor_id": "user_employee_1",
+    "source_channel": "desktop",
+    "locale": "zh-CN",
+    "company_id": "company_demo"
+  },
+  "expected_layers": {
+    "l4_role_channel_policy": [
+      "supported_contexts=employee:team_bot,employee:desktop,finance:desktop",
+      "allowed_actions=task.view_self,expense.submit,expense.supplement"
+    ],
+    "l8_runtime_context": [
+      "desktop_surface=approvals",
+      "surface=approvals",
+      "team_bot_mode=null",
+      "mode=null"
+    ],
+    "l9_task_verification": [
+      "task_state=pending",
+      "verification_status=pending",
+      "requires_user_action_type=null"
+    ]
+  },
+  "expected_assembled_keywords": [
+    "<l8_runtime_context>",
+    "desktop_surface=approvals",
+    "employee + desktop"
+  ]
+}

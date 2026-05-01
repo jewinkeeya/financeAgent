@@ -1,0 +1,47 @@
+{
+  "name": "web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --mode development",
+    "dev:sit": "vite --host 0.0.0.0 --mode sit",
+    "build": "vite build --mode production",
+    "build:development": "vite build --mode development",
+    "build:sit": "vite build --mode sit",
+    "build:production": "vite build --mode production",
+    "preview": "vite preview --strict-port --host 0.0.0.0 --mode production",
+    "preview:development": "vite preview --strict-port --host 0.0.0.0 --mode development",
+    "preview:sit": "vite preview --strict-port --host 0.0.0.0 --mode sit",
+    "preview:production": "vite preview --strict-port --host 0.0.0.0 --mode production",
+    "test": "vitest run",
+    "test:e2e": "playwright test --project=chromium",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@copilotkit/react-core": "^1.55.3",
+    "@iconify-icons/lucide": "^1.2.135",
+    "@iconify/react": "^6.0.2",
+    "@microsoft/teams-js": "^2.52.0",
+    "@keeya/contracts": "workspace:*",
+    "@keeya/ui": "workspace:*",
+    "i18next": "^26.0.4",
+    "react": "19.2.5",
+    "react-dom": "19.2.5",
+    "react-i18next": "^17.0.3",
+    "react-router-dom": "^7.14.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.59.1",
+    "@types/node": "24.9.1",
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.2",
+    "@vitejs/plugin-react": "^6.0.1",
+    "autoprefixer": "10.4.21",
+    "postcss": "8.5.6",
+    "tailwindcss": "3.4.18",
+    "typescript": "5.9.3",
+    "vite": "^8.0.8",
+    "vitest": "^4.1.4"
+  }
+}

@@ -1,0 +1,1156 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Core design tokens. These values define the project-wide UI language and
+   should be reused by shared components and future pages instead of inventing
+   one-off colors, radii, or shadows. */
+:root {
+  color-scheme: light;
+  /* AI 编辑注释：浅色主题的全局页面底色按用户反馈改为纯白。
+     `body`、工作区壳层、空态页和列表页都通过 `--page` 间接消费这里，
+     因此只改源头 token，避免每个页面单独覆盖背景导致不同入口再次出现浅蓝灰底。 */
+  --bg-page: #ffffff;
+  --page: var(--bg-page);
+  --bg-card: #ffffff;
+  --panel: var(--bg-card);
+  --surface: #eef3ff;
+  --text-primary: #1f2a5a;
+  --ink: var(--text-primary);
+  --text-secondary: #6e7ea6;
+  --muted: var(--text-secondary);
+  --brand-start: #5a31f4;
+  --brand-end: #2f7cf6;
+  --accent: var(--brand-start);
+  --border-soft: #dce4f3;
+  --line: var(--border-soft);
+  --success: #14b86a;
+  --success-soft: #e8fbf1;
+  --success-foreground: #0f8a4f;
+  --warning: #f5a524;
+  --warning-soft: #fff5dd;
+  --warning-foreground: #b46c00;
+  --danger: #e5484d;
+  --danger-soft: #ffe8ea;
+  --danger-foreground: #b42318;
+  --font-sans:
+    Manrope, "Plus Jakarta Sans", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  --font-display:
+    "Plus Jakarta Sans", Manrope, Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  /* AI 编辑注释：按钮、输入框、分页、卡片和面板统一使用 8px 作为矩形 UI 圆角基准；
+     语义标签和状态圆点继续走 --radius-pill，避免页面再写 16px/24px/28px 形成两套视觉语言。 */
+  --radius-control: 8px;
+  --radius-card: 8px;
+  --radius-panel: 8px;
+  --radius-pill: 999px;
+  --shadow-card: 0 24px 60px rgba(56, 86, 151, 0.14);
+  --shadow-soft: 0 8px 20px rgba(53, 74, 112, 0.06);
+  --shadow-floating: 0 28px 80px rgba(56, 86, 151, 0.18);
+  --shadow-brand: 0 16px 34px rgba(47, 124, 246, 0.32);
+  --shadow-focus: 0 0 0 2px rgba(90, 49, 244, 0.18);
+}
+
+/* Teams Personal Tab 需要跟随宿主主题切换。这里仅覆盖全局 token，
+   页面组件继续复用同一套语义变量，不各自写一份 Teams 判断逻辑。 */
+:root[data-teams-theme="dark"] {
+  color-scheme: dark;
+  --bg-page: #101827;
+  --bg-card: #162033;
+  --surface: #1d2940;
+  --text-primary: #eef4ff;
+  --text-secondary: #a7b6d1;
+  --border-soft: #32415d;
+  --shadow-card: 0 24px 60px rgba(5, 8, 20, 0.42);
+  --shadow-soft: 0 8px 20px rgba(5, 8, 20, 0.24);
+}
+
+:root[data-teams-theme="contrast"] {
+  color-scheme: dark;
+  --bg-page: #000000;
+  --bg-card: #000000;
+  --surface: #101010;
+  --text-primary: #ffffff;
+  --text-secondary: #f3f3f3;
+  --brand-start: #ffff00;
+  --brand-end: #ffff00;
+  --border-soft: #ffffff;
+  --shadow-card: none;
+  --shadow-soft: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+::selection {
+  background: rgba(90, 49, 244, 0.16);
+  color: var(--ink);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Composer styles remain as an app-specific surface, but they now consume the
+   same project tokens so the legacy shell still matches the shared system. */
+.keeya-composer-shell {
+  width: 100%;
+  border: 0;
+  border-radius: var(--radius-control) var(--radius-control) 0 0;
+  background: var(--panel);
+  box-shadow: none;
+}
+
+.keeya-composer-main {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px;
+  min-height: 64px;
+  padding: 10px 14px;
+}
+
+/*    运行中的后续消息会先进入本地队列，这组样式把它们贴着输入框顶部展示出来，
+   让用户看到等待顺序，同时保持 composer 仍是一块连续的输入面。 */
+.keeya-composer-queued-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-bottom: 1px solid var(--border-soft);
+  padding: 10px 14px 8px;
+}
+
+.keeya-composer-queued-header {
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 1.2;
+}
+
+.keeya-composer-queued-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  padding: 4px 4px 4px 9px;
+}
+
+.keeya-composer-queued-status {
+  color: var(--brand-start);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 1.2;
+}
+
+.keeya-composer-queued-text {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.keeya-composer-queued-remove {
+  display: inline-flex;
+  min-height: 28px;
+  width: 28px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-secondary);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.keeya-composer-queued-remove:hover:not(:disabled) {
+  border-color: var(--border-soft);
+  background: var(--bg-card);
+  color: var(--text-primary);
+}
+
+.keeya-composer-queued-remove:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.keeya-composer-queued-remove svg {
+  height: 16px;
+  width: 16px;
+}
+
+.keeya-composer-tools,
+.keeya-composer-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+}
+
+.keeya-composer-input-area {
+  display: flex;
+  min-height: 40px;
+  min-width: 0;
+  align-items: center;
+}
+
+.keeya-composer-textarea {
+  width: 100%;
+  min-height: 40px;
+  /* AI 编辑注释：CopilotKit TextArea 默认带 `cpk:text-[16px]`。
+     这里把 Main Chat 输入正文明确锁定为 14px；高度仍由 IME 兼容层在运行时
+     覆盖第三方默认 5 行内联限制，并按 10 行可见输入重新计算。 */
+  max-height: 226px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 14px !important;
+  font-weight: 500;
+  line-height: 1.5;
+  outline: none;
+}
+
+.keeya-composer-textarea::placeholder {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.keeya-composer-recorder,
+.keeya-composer-processing {
+  display: flex;
+  min-height: 50px;
+  align-items: center;
+  color: var(--text-secondary);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.keeya-composer-tool-button,
+.keeya-composer-send {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0;
+  font-weight: 800;
+  line-height: 1;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.keeya-composer-tool-button {
+  width: 36px;
+  padding: 0;
+}
+
+.keeya-composer-tool-button:hover:not(:disabled) {
+  border-color: var(--border-soft);
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
+.keeya-composer-tool-button:disabled,
+.keeya-composer-send:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.keeya-composer-tool-button svg {
+  height: 22px;
+  width: 22px;
+}
+
+.keeya-composer-send {
+  width: 42px;
+  padding: 0;
+  background: var(--surface);
+  color: var(--text-secondary);
+}
+
+.keeya-composer-send[data-active="true"] {
+  border-color: var(--brand-start);
+  background: linear-gradient(90deg, var(--brand-start), var(--brand-end));
+  color: var(--bg-card);
+}
+
+.keeya-composer-send[data-active="true"]:hover:not(:disabled) {
+  background: linear-gradient(90deg, var(--brand-end), var(--brand-start));
+  transform: translateY(-1px);
+}
+
+.keeya-composer-send svg {
+  height: 22px;
+  width: 22px;
+}
+
+.keeya-composer-shell-compact .keeya-composer-main {
+  gap: 6px;
+  min-height: 56px;
+  padding: 8px;
+}
+
+.keeya-composer-shell-compact .keeya-composer-tools,
+.keeya-composer-shell-compact .keeya-composer-actions {
+  gap: 2px;
+  min-height: 36px;
+}
+
+.keeya-composer-shell-compact .keeya-composer-textarea {
+  min-height: 34px;
+  max-height: 104px;
+  padding: 7px 0;
+  font-size: 14px !important;
+  line-height: 1.45;
+}
+
+.keeya-composer-shell-compact .keeya-composer-tool-button {
+  min-height: 32px;
+  width: 30px;
+}
+
+.keeya-composer-shell-compact .keeya-composer-send {
+  min-height: 32px;
+  width: 32px;
+}
+
+.keeya-composer-shell-compact .keeya-composer-tool-button svg {
+  height: 20px;
+  width: 20px;
+}
+
+.keeya-composer-shell-compact .keeya-composer-send svg {
+  height: 18px;
+  width: 18px;
+}
+
+.keeya-composer-shell-sidebar .keeya-composer-main {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0;
+  min-height: 104px;
+  padding: 0;
+}
+
+.keeya-composer-shell-sidebar .keeya-composer-queued-list {
+  padding: 8px 12px 6px;
+}
+
+.keeya-composer-shell-sidebar .keeya-composer-input-area {
+  min-height: 58px;
+  padding: 10px 14px 4px;
+}
+
+.keeya-composer-shell-sidebar .keeya-composer-textarea {
+  min-height: 44px;
+  max-height: 219px;
+  padding: 8px 0;
+  font-size: 14px !important;
+  line-height: 1.45;
+}
+
+.keeya-composer-sidebar-actions {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  /* AI 编辑注释：侧栏 composer 的工具按钮区和上方 textarea 共享同一个白色输入容器。
+     这里刻意不设置 border-top，避免窄侧边栏中出现突兀横线，把输入框拆成上下两块。 */
+  padding: 6px 12px 10px;
+}
+
+.keeya-composer-shell-sidebar .keeya-composer-tools,
+.keeya-composer-shell-sidebar .keeya-composer-actions {
+  min-height: 32px;
+}
+
+.keeya-composer-shell-sidebar .keeya-composer-tool-button,
+.keeya-composer-shell-sidebar .keeya-composer-send {
+  min-height: 32px;
+}
+
+.keeya-composer-shell-sidebar .keeya-composer-tool-button {
+  width: 34px;
+}
+
+.keeya-composer-shell-sidebar .keeya-composer-send {
+  width: 34px;
+}
+
+.keeya-composer-icon-button {
+  height: 42px !important;
+  width: 42px !important;
+  border: 1px solid var(--border-soft) !important;
+  border-radius: var(--radius-control) !important;
+  background: var(--bg-card) !important;
+  color: var(--text-secondary) !important;
+}
+
+.keeya-composer-icon-button-primary {
+  border-color: var(--brand-start) !important;
+  background: linear-gradient(90deg, var(--brand-start), var(--brand-end)) !important;
+  color: var(--bg-card) !important;
+}
+
+.keeya-main-chat [data-copilotkit] {
+  background-color: transparent !important;
+}
+
+.keeya-main-chat [class*="cpk:bg-gradient-to-t"][class*="cpk:pointer-events-none"] {
+  display: none !important;
+}
+
+.keeya-main-chat .cpk\:max-w-3xl {
+  max-width: 100% !important;
+}
+
+.keeya-main-chat-rail {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+}
+
+.keeya-workspace-chat .keeya-main-chat-rail {
+  max-width: 100%;
+}
+
+.keeya-workspace-welcome {
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.keeya-main-chat-welcome {
+  width: 100%;
+  max-width: 100%;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.6;
+  box-shadow: none;
+}
+
+.keeya-main-chat-scroll {
+  /* AI 编辑注释：滚动宿主不再复用正文 rail。它必须撑满 Main Chat 可用宽度，
+     让系统滚动条停在对话区域右边；正文宽度由下方 message list 单独收束。 */
+  width: 100%;
+  max-width: 100%;
+}
+
+.keeya-main-chat-scroll .cpk\:overflow-y-auto {
+  /* AI 编辑注释：为非 overlay 滚动条预留稳定 gutter，避免滚动条出现时压住右侧消息气泡或结果卡片。 */
+  scrollbar-gutter: stable;
+}
+
+.keeya-main-chat-message-list {
+  width: 100% !important;
+  max-width: 1280px !important;
+  margin-inline: auto !important;
+  background-color: transparent !important;
+  padding-bottom: 4px !important;
+}
+
+.keeya-main-chat-user-message {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: flex-end !important;
+  gap: 12px !important;
+  padding-top: 10px !important;
+}
+
+.keeya-main-chat-user-content {
+  display: flex !important;
+  max-width: min(920px, calc(100% - 52px)) !important;
+  min-width: 0 !important;
+  flex-direction: column !important;
+  align-items: flex-end !important;
+}
+
+.keeya-main-chat-user-avatar {
+  display: grid !important;
+  height: 36px !important;
+  width: 36px !important;
+  flex: 0 0 36px !important;
+  place-items: center !important;
+  overflow: hidden !important;
+  border: 1px solid var(--border-soft) !important;
+  border-radius: 8px !important;
+  background-color: var(--surface) !important;
+  color: var(--bg-card) !important;
+  font-size: 12px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0 !important;
+  box-shadow: 0 6px 18px rgba(53, 74, 112, 0.08) !important;
+}
+
+.keeya-main-chat-user-message-no-avatar {
+  justify-content: flex-end !important;
+  gap: 0 !important;
+}
+
+.keeya-main-chat-user-message-no-avatar .keeya-main-chat-user-content {
+  max-width: min(920px, 100%) !important;
+}
+
+.keeya-workspace-chat .keeya-main-chat-user-message-no-avatar .keeya-main-chat-user-content {
+  max-width: min(320px, 100%) !important;
+}
+
+.keeya-main-chat-user-message-renderer {
+  max-width: 100% !important;
+  border-radius: 8px !important;
+  background: var(--surface) !important;
+  padding: 7px 12px !important;
+  color: var(--text-primary) !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 1.5 !important;
+  box-shadow: none !important;
+}
+
+.keeya-main-chat-user-empty-message {
+  color: var(--text-secondary) !important;
+  font-weight: 700 !important;
+}
+
+.keeya-main-chat-message-attachment-list {
+  display: flex !important;
+  max-width: 100% !important;
+  flex-wrap: wrap !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  margin-bottom: 8px !important;
+  pointer-events: auto !important;
+}
+
+.keeya-main-chat-message-file-pill {
+  display: inline-flex !important;
+  max-width: 240px !important;
+  min-height: 34px !important;
+  min-width: 0 !important;
+  align-items: center !important;
+  gap: 8px !important;
+  border: 1px solid var(--border-soft) !important;
+  border-radius: var(--radius-pill) !important;
+  background: var(--bg-card) !important;
+  padding: 4px 12px !important;
+  color: var(--text-primary) !important;
+  box-shadow: 0 2px 8px rgba(53, 74, 112, 0.06) !important;
+  cursor: pointer !important;
+}
+
+.keeya-main-chat-message-file-icon {
+  display: inline-flex !important;
+  height: 22px !important;
+  width: 22px !important;
+  flex: 0 0 22px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: var(--radius-pill) !important;
+  background: var(--surface) !important;
+  color: var(--text-secondary) !important;
+}
+
+.keeya-main-chat-message-file-icon svg {
+  height: 16px !important;
+  width: 16px !important;
+}
+
+.keeya-main-chat-message-file-name {
+  overflow: hidden !important;
+  color: var(--text-primary) !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  line-height: 1.15 !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+.keeya-main-chat-message-image-preview {
+  width: 128px !important;
+  height: 92px !important;
+  overflow: hidden !important;
+  border: 1px solid var(--border-soft) !important;
+  border-radius: 8px !important;
+  background: var(--bg-card) !important;
+  padding: 0 !important;
+  box-shadow: 0 2px 8px rgba(53, 74, 112, 0.06) !important;
+  cursor: pointer !important;
+}
+
+.keeya-main-chat-message-image-preview img {
+  height: 100% !important;
+  width: 100% !important;
+  object-fit: cover !important;
+}
+
+.keeya-main-chat-assistant-message {
+  width: 100% !important;
+  max-width: 100% !important;
+  padding-top: 12px !important;
+  color: var(--text-primary) !important;
+}
+
+.keeya-main-chat-assistant-markdown {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  color: var(--text-primary) !important;
+  font-size: 14px !important;
+  line-height: 1.6 !important;
+}
+
+.keeya-main-chat-assistant-markdown table {
+  min-width: 720px !important;
+  width: 100% !important;
+}
+
+.keeya-main-chat-assistant-markdown > :first-child {
+  margin-top: 0 !important;
+}
+
+.keeya-main-chat-assistant-markdown > :last-child {
+  margin-bottom: 0 !important;
+}
+
+.keeya-main-chat-assistant-toolbar,
+.keeya-main-chat-user-toolbar {
+  font-size: 12px !important;
+  /* AI 编辑注释：复制按钮属于正文的直接操作，不应像结果卡片一样再拉开大段留白。
+     这里同时覆盖 CopilotKit assistant/user toolbar 的默认 margin，让两侧消息按钮都贴近上一段内容。 */
+  margin-top: 0 !important;
+  line-height: 1 !important;
+}
+
+.keeya-main-chat-user-content .keeya-main-chat-user-toolbar {
+  /* AI 编辑注释：CopilotKit 用户消息 toolbar 默认依赖 `group-hover` 才可见。
+     Keeya 主聊天重写了用户消息外壳，为了让用户发送内容也稳定拥有复制入口，这里显式保持 toolbar 可见。 */
+  visibility: visible !important;
+}
+
+.keeya-main-chat-assistant-toolbar [data-testid="copilot-copy-button"],
+.keeya-main-chat-user-toolbar [data-testid="copilot-user-copy-button"] {
+  /* AI 编辑注释：复制按钮只承载一个轻量操作，26px 命中区足够在消息流里识别，
+     同时能减少 toolbar 对纵向阅读节奏的占用。 */
+  position: relative !important;
+  width: 26px !important;
+  min-width: 26px !important;
+  height: 26px !important;
+  min-height: 26px !important;
+  padding: 0 !important;
+}
+
+.keeya-main-chat-assistant-toolbar [data-testid="copilot-copy-button"] svg,
+.keeya-main-chat-user-toolbar [data-testid="copilot-user-copy-button"] svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+
+.keeya-main-chat-assistant-toolbar [data-testid="copilot-copy-button"]:has(svg rect) svg,
+.keeya-main-chat-user-toolbar [data-testid="copilot-user-copy-button"]:has(svg rect) svg {
+  opacity: 0 !important;
+}
+
+.keeya-main-chat-assistant-toolbar [data-testid="copilot-copy-button"]:has(svg rect)::before,
+.keeya-main-chat-assistant-toolbar [data-testid="copilot-copy-button"]:has(svg rect)::after,
+.keeya-main-chat-user-toolbar [data-testid="copilot-user-copy-button"]:has(svg rect)::before,
+.keeya-main-chat-user-toolbar [data-testid="copilot-user-copy-button"]:has(svg rect)::after {
+  /* AI 编辑注释：Lucide 默认 copy 图标是斜向叠放，视觉上更占纵向空间。
+     这里只在复制图标状态下重画为两个等宽等高的正方形，并让前后层有 2px 纵向差；
+     复制成功后的 check 图标不匹配 rect，因此仍显示原样。 */
+  content: "" !important;
+  position: absolute !important;
+  top: 7px !important;
+  width: 11px !important;
+  height: 11px !important;
+  border: 1.6px solid currentColor !important;
+  border-radius: 3px !important;
+  background: var(--bg-card) !important;
+}
+
+.keeya-main-chat-assistant-toolbar [data-testid="copilot-copy-button"]:has(svg rect)::before,
+.keeya-main-chat-user-toolbar [data-testid="copilot-user-copy-button"]:has(svg rect)::before {
+  left: 6px !important;
+  top: 6.5px !important;
+  opacity: 0.72 !important;
+}
+
+.keeya-main-chat-assistant-toolbar [data-testid="copilot-copy-button"]:has(svg rect)::after,
+.keeya-main-chat-user-toolbar [data-testid="copilot-user-copy-button"]:has(svg rect)::after {
+  left: 9.9px !important;
+  top: 8.6px !important;
+}
+
+.keeya-main-chat-approval-submit-card[data-keeya-highlight="true"] {
+  outline: 3px solid rgba(43, 122, 255, 0.45);
+  outline-offset: 4px;
+  box-shadow:
+    0 0 0 6px rgba(43, 122, 255, 0.12),
+    0 18px 48px rgba(43, 122, 255, 0.18);
+  transition:
+    outline-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.keeya-main-chat-composer {
+  background: var(--bg-card);
+  border-radius: 8px;
+}
+
+.keeya-workspace-composer-card {
+  box-shadow: none;
+}
+
+.keeya-main-chat-suggestions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+  padding: 0 !important;
+  pointer-events: auto !important;
+}
+
+.keeya-main-chat-suggestion {
+  display: inline-flex !important;
+  min-height: 32px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  border: 1px solid var(--border-soft) !important;
+  border-radius: var(--radius-control) !important;
+  background: var(--bg-card) !important;
+  padding: 0 11px !important;
+  color: var(--text-primary) !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+}
+
+.keeya-main-chat-suggestion svg {
+  height: 16px !important;
+  width: 16px !important;
+  color: var(--text-secondary) !important;
+}
+
+.keeya-main-chat-attachment-chips {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  padding: 10px 12px 2px !important;
+  pointer-events: auto !important;
+}
+
+.keeya-main-chat-failed-attachment-chips {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  padding: 10px 12px 2px !important;
+  pointer-events: auto !important;
+}
+
+.keeya-main-chat-failed-attachment-chip {
+  display: flex !important;
+  min-width: 0 !important;
+  align-items: flex-start !important;
+  gap: 8px !important;
+  border: 1px solid rgba(208, 66, 79, 0.22) !important;
+  border-radius: 8px !important;
+  background: linear-gradient(180deg, #fff8f6 0%, #fff3ef 100%) !important;
+  padding: 8px 10px !important;
+  color: var(--danger-foreground) !important;
+}
+
+.keeya-main-chat-failed-attachment-icon {
+  display: inline-flex !important;
+  height: 22px !important;
+  width: 22px !important;
+  flex: 0 0 22px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 999px !important;
+  background: rgba(208, 66, 79, 0.12) !important;
+  color: var(--danger-foreground) !important;
+}
+
+.keeya-main-chat-failed-attachment-icon svg {
+  height: 15px !important;
+  width: 15px !important;
+}
+
+.keeya-main-chat-failed-attachment-copy {
+  display: grid !important;
+  min-width: 0 !important;
+  flex: 1 !important;
+  gap: 3px !important;
+}
+
+.keeya-main-chat-failed-attachment-name {
+  overflow: hidden !important;
+  color: var(--danger-foreground) !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+.keeya-main-chat-failed-attachment-message {
+  color: rgba(132, 35, 44, 0.92) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+}
+
+.keeya-main-chat-attachment-chip {
+  display: inline-flex !important;
+  max-width: 240px !important;
+  min-height: 34px !important;
+  min-width: 0 !important;
+  align-items: center !important;
+  gap: 4px !important;
+  overflow: hidden !important;
+  border: 1px solid var(--border-soft) !important;
+  border-radius: var(--radius-pill) !important;
+  background: var(--bg-card) !important;
+  padding: 3px 4px !important;
+  color: var(--text-primary) !important;
+  box-shadow: 0 2px 8px rgba(53, 74, 112, 0.06) !important;
+}
+
+.keeya-main-chat-attachment-chip[data-uploading="true"] {
+  opacity: 0.72 !important;
+}
+
+.keeya-main-chat-attachment-preview-trigger {
+  display: inline-flex !important;
+  min-width: 0 !important;
+  flex: 1 !important;
+  align-items: center !important;
+  gap: 7px !important;
+  border: 0 !important;
+  background: transparent !important;
+  padding: 0 3px 0 0 !important;
+  color: inherit !important;
+  cursor: pointer !important;
+}
+
+.keeya-main-chat-attachment-preview-trigger:disabled {
+  cursor: wait !important;
+}
+
+.keeya-main-chat-attachment-thumb,
+.keeya-main-chat-attachment-file-icon {
+  height: 24px !important;
+  width: 24px !important;
+  flex: 0 0 24px !important;
+  border-radius: var(--radius-pill) !important;
+}
+
+.keeya-main-chat-attachment-thumb {
+  object-fit: cover !important;
+  background: var(--surface) !important;
+}
+
+.keeya-main-chat-attachment-file-icon {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: var(--surface) !important;
+  color: var(--text-secondary) !important;
+}
+
+.keeya-main-chat-attachment-file-icon svg,
+.keeya-main-chat-attachment-preview-empty svg {
+  height: 18px !important;
+  width: 18px !important;
+}
+
+.keeya-main-chat-attachment-file-label {
+  font-size: 7px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0 !important;
+  line-height: 1 !important;
+}
+
+.keeya-main-chat-attachment-copy {
+  display: inline-flex !important;
+  min-width: 0 !important;
+  align-items: baseline !important;
+  gap: 6px !important;
+}
+
+.keeya-main-chat-attachment-name {
+  overflow: hidden !important;
+  color: var(--text-primary) !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  line-height: 1.1 !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+.keeya-main-chat-attachment-size {
+  color: var(--text-secondary) !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
+
+.keeya-main-chat-attachment-remove {
+  display: inline-flex !important;
+  height: 22px !important;
+  width: 22px !important;
+  flex: 0 0 22px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 0 !important;
+  border-radius: var(--radius-pill) !important;
+  background: transparent !important;
+  color: var(--text-secondary) !important;
+  cursor: pointer !important;
+}
+
+.keeya-main-chat-attachment-remove:hover {
+  background: var(--danger-soft) !important;
+  color: var(--danger-foreground) !important;
+}
+
+.keeya-main-chat-attachment-remove svg {
+  height: 14px !important;
+  width: 14px !important;
+}
+
+.keeya-main-chat-attachment-preview-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 90 !important;
+  display: grid !important;
+  place-items: center !important;
+  padding: 24px !important;
+  background: rgba(18, 27, 52, 0.58) !important;
+  backdrop-filter: blur(5px) !important;
+}
+
+.keeya-main-chat-attachment-preview-panel {
+  width: min(880px, calc(100vw - 48px)) !important;
+  max-height: calc(100vh - 48px) !important;
+  overflow: hidden !important;
+  border: 1px solid var(--border-soft) !important;
+  border-radius: var(--radius-control) !important;
+  background: var(--bg-card) !important;
+  box-shadow: var(--shadow-floating) !important;
+}
+
+.keeya-main-chat-attachment-preview-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  padding: 12px 14px !important;
+  border-bottom: 1px solid var(--border-soft) !important;
+}
+
+.keeya-main-chat-attachment-preview-title {
+  display: grid !important;
+  min-width: 0 !important;
+  gap: 3px !important;
+  color: var(--text-primary) !important;
+}
+
+.keeya-main-chat-attachment-preview-title span {
+  overflow: hidden !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  line-height: 1.25 !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+.keeya-main-chat-attachment-preview-title small {
+  color: var(--text-secondary) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+}
+
+.keeya-main-chat-attachment-preview-close {
+  display: inline-flex !important;
+  height: 34px !important;
+  width: 34px !important;
+  flex: 0 0 34px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 1px solid var(--border-soft) !important;
+  border-radius: var(--radius-control) !important;
+  background: var(--bg-card) !important;
+  color: var(--text-secondary) !important;
+  cursor: pointer !important;
+}
+
+.keeya-main-chat-attachment-preview-close svg {
+  height: 16px !important;
+  width: 16px !important;
+}
+
+.keeya-main-chat-attachment-preview-body {
+  display: flex !important;
+  max-height: calc(100vh - 136px) !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: auto !important;
+  background: #f8fbff !important;
+  padding: 16px !important;
+}
+
+.keeya-main-chat-attachment-preview-body img,
+.keeya-main-chat-attachment-preview-body video {
+  max-height: calc(100vh - 176px) !important;
+  max-width: 100% !important;
+  border-radius: 8px !important;
+  object-fit: contain !important;
+}
+
+.keeya-main-chat-attachment-preview-body audio {
+  width: min(520px, 100%) !important;
+}
+
+.keeya-main-chat-attachment-preview-body iframe {
+  height: min(70vh, 620px) !important;
+  width: 100% !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: var(--bg-card) !important;
+}
+
+.keeya-main-chat-attachment-preview-empty {
+  display: flex !important;
+  min-height: 220px !important;
+  width: 100% !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  color: var(--text-secondary) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  text-align: center !important;
+}
+
+.keeya-main-chat-attachment-preview-empty a {
+  color: var(--brand-end) !important;
+  font-weight: 800 !important;
+}
+
+.keeya-main-chat-suggestion:hover:not(:disabled) {
+  border-color: var(--brand-start) !important;
+  background: var(--surface) !important;
+  color: var(--brand-start) !important;
+}
+
+.keeya-main-chat-suggestions-compact {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+
+.keeya-main-chat-suggestions-compact .keeya-main-chat-suggestion {
+  width: 100% !important;
+  min-height: 34px !important;
+  justify-content: flex-start !important;
+  gap: 6px !important;
+  padding: 0 8px !important;
+  overflow: hidden !important;
+  font-size: 11px !important;
+  box-shadow: none !important;
+  white-space: nowrap !important;
+}
+
+.keeya-main-chat-suggestions-compact .keeya-main-chat-suggestion svg {
+  height: 16px !important;
+  width: 16px !important;
+}
+
+.task-queue-summary-container {
+  /* AI 编辑注释：Pending 顶部 summary 的排布不应依赖 viewport，
+     因为它真正受影响的是“主内容列还有多宽”，而这个宽度会同时受到
+     左侧导航是否折叠、右侧助手是否显示、宿主壳层布局等因素影响。
+     因此这里把 summary 包装层声明为最近的 inline-size container。
+     真正的铺列不再用手写 breakpoint，而是直接让 grid 按当前容器宽度
+     自动塞入 150px 到 280px 的卡片轨道。这样窄容器仍保留原先 150px
+     最小密度，宽屏时单个统计单元也不会被 `1fr` 拉成过宽的大卡片。 */
+  container-type: inline-size;
+}
+
+.task-queue-summary-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 280px));
+  justify-content: start;
+}
+
+.task-queue-summary-card {
+  width: 100%;
+  max-width: 280px;
+  min-width: 0;
+}
+
+@media (max-width: 720px) {
+  .keeya-composer-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .keeya-composer-tools,
+  .keeya-composer-actions {
+    justify-content: space-between;
+  }
+
+  .keeya-composer-tool-button {
+    flex: 1;
+  }
+}

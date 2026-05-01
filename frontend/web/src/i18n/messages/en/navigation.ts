@@ -1,0 +1,18 @@
+export const navigationMessagesEn = {
+    artifactsGroup: "Artifacts",
+    approvals: "Approvals",
+    collapseSidebar: "Collapse sidebar",
+    dashboard: "Dashboard",
+    invoices: "Invoices",
+    expandSidebar: "Expand sidebar",
+    mainChat: "Main Chat",
+    logout: "Log out",
+    pending: "Pending",
+    postingFlow: "Posting Flow",
+    reconciliation: "Reconciliation",
+    reports: "Reports",
+    settings: "Settings",
+    transactions: "Transactions",
+    workspaceHome: "Open workspace home",
+    workspaceGroup: "Workspace",
+  } as const;

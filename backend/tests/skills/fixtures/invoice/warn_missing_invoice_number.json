@@ -1,0 +1,14 @@
+{
+  "document_type": "receipt",
+  "supplier_name": "Cafe Receipt Demo",
+  "supplier_siren": "12345678901234",
+  "supplier_tva_no": "FRAB123456789",
+  "invoice_number": null,
+  "invoice_date": "2026-03-19",
+  "amount_ht": 50.0,
+  "tva_rate": 10.0,
+  "tva_amount": 5.0,
+  "amount_ttc": 55.0,
+  "currency": "EUR",
+  "parsing_confidence": "medium"
+}

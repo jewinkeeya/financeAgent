@@ -1,0 +1,61 @@
+{
+  "layer_refs": [
+    {
+      "layer_name": "l1_base_policy",
+      "path": "../../layers/l1_base_policy.md"
+    },
+    {
+      "layer_name": "l2_financial_guardrail",
+      "path": "../../layers/l2_financial_guardrail.md"
+    },
+    {
+      "layer_name": "l3_output_contract",
+      "path": "../../layers/l3_output_contract.md"
+    },
+    {
+      "layer_name": "l4_role_policy",
+      "path": "../../layers/l4_role_policy.md"
+    },
+    {
+      "layer_name": "l5_channel_policy",
+      "path": "../../layers/l5_channel_policy.md"
+    },
+    {
+      "layer_name": "l6_module_policy",
+      "path": "../../layers/l6_module_policy.md"
+    },
+    {
+      "layer_name": "l7_tool_policy",
+      "path": "../../layers/l7_tool_policy.md"
+    },
+    {
+      "layer_name": "l8_runtime_context",
+      "path": "../../layers/l8_runtime_context.md"
+    },
+    {
+      "layer_name": "l9_task_verifier",
+      "path": "../../layers/l9_task_verifier.md"
+    },
+    {
+      "layer_name": "l10_memory_summary",
+      "max_chars": 240
+    }
+  ],
+  "prompts": [
+    {
+      "prompt_id": "reporting.generate_report",
+      "prompt_version": "2026-04-16.v1",
+      "module_hint": "reporting",
+      "purpose": "Route finance desktop report generation and export requests to the generate_report tool without fabricating report artifacts.",
+      "path": "generate_report.md",
+      "supported_role": ["finance"],
+      "supported_channel": ["desktop"],
+      "supported_contexts": [
+        {
+          "role": "finance",
+          "channel": "desktop"
+        }
+      ]
+    }
+  ]
+}

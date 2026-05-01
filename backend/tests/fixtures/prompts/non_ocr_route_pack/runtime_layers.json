@@ -1,0 +1,79 @@
+{
+  "case_kind": "runtime_layers",
+  "runtime_context": {
+    "role": "finance",
+    "channel": "desktop",
+    "locale": "fr-FR",
+    "company_id": "company_demo",
+    "desktop_surface": "report_center",
+    "allowed_actions": [
+      "task.view_self",
+      "reconciliation.run",
+      "classification.run",
+      "classification.reclassify",
+      "report.generate",
+      "analysis.query"
+    ],
+    "task_state": "pending",
+    "verification_status": "pending"
+  },
+  "expected_layers": {
+    "l4_route_constraints": [
+      "role=finance",
+      "channel=desktop",
+      "supported_contexts=finance:desktop",
+      "allowed_actions=task.view_self,reconciliation.run,classification.run,classification.reclassify,report.generate,analysis.query",
+      "route_policy=finance_desktop_only"
+    ],
+    "l8_runtime_context": [
+      "company_id=company_demo",
+      "locale=fr-FR",
+      "desktop_surface=report_center"
+    ],
+    "l9_task_verification": [
+      "task_state=pending",
+      "verification_status=pending"
+    ]
+  },
+  "forbidden_layer_keywords": {
+    "l8_runtime_context": [
+      "team_bot_mode"
+    ]
+  },
+  "approval_intake_runtime_context": {
+    "role": "employee",
+    "channel": "team_bot",
+    "locale": "fr-FR",
+    "company_id": "company_demo",
+    "team_bot_mode": "approval_notice",
+    "allowed_actions": [
+      "task.view_self",
+      "expense.submit"
+    ],
+    "task_state": "pending",
+    "verification_status": "pending"
+  },
+  "approval_intake_expected_layers": {
+    "l4_route_constraints": [
+      "role=employee",
+      "channel=team_bot",
+      "module_hint=approval_intake",
+      "supported_contexts=employee:desktop,employee:team_bot,employee:share,employee:system,department_head:desktop,department_head:team_bot,department_head:share,department_head:system,finance:desktop,finance:team_bot,finance:share,finance:system,owner:desktop,owner:team_bot,owner:share,owner:system",
+      "allowed_actions=task.view_self,expense.submit"
+    ],
+    "l8_runtime_context": [
+      "company_id=company_demo",
+      "locale=fr-FR",
+      "team_bot_mode=approval_notice"
+    ],
+    "l9_task_verification": [
+      "task_state=pending",
+      "verification_status=pending"
+    ]
+  },
+  "approval_intake_forbidden_layer_keywords": {
+    "l8_runtime_context": [
+      "desktop_surface"
+    ]
+  }
+}

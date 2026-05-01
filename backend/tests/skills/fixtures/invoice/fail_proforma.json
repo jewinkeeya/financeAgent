@@ -1,0 +1,14 @@
+{
+  "document_type": "Pro Forma Invoice",
+  "supplier_name": "Studio Proforma",
+  "supplier_siren": "12345678901234",
+  "supplier_tva_no": "FRAB123456789",
+  "invoice_number": "PF-2026-044",
+  "invoice_date": "2026-03-20",
+  "amount_ht": 200.0,
+  "tva_rate": 20.0,
+  "tva_amount": 40.0,
+  "amount_ttc": 240.0,
+  "currency": "EUR",
+  "parsing_confidence": "high"
+}

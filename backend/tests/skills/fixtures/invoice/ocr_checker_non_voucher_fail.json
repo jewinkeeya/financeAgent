@@ -1,0 +1,14 @@
+{
+  "document_type": "devis",
+  "supplier_name": "Studio Devis",
+  "supplier_siren": "12345678901234",
+  "supplier_tva_no": "FRAB123456789",
+  "invoice_number": "DEV-2026-018",
+  "invoice_date": "2026-03-23",
+  "amount_ht": 150.0,
+  "tva_rate": 20.0,
+  "tva_amount": 30.0,
+  "amount_ttc": 180.0,
+  "currency": "EUR",
+  "parsing_confidence": "high"
+}

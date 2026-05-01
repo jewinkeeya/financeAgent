@@ -1,0 +1,55 @@
+{
+  "chain": "invoice",
+  "sample_id": "ocr_requires_review_siren_only_invoice_v1",
+  "owner": "finance-platform",
+  "sample_type": "requires_review_siren_only",
+  "source_kind": "invoice_pdf_text",
+  "trigger_tags": [
+    "model_upgrade",
+    "prompt_change",
+    "tool_change",
+    "checker_change",
+    "release"
+  ],
+  "input_payload": {
+    "source_file_id": "fixture-ocr-requires-review-siren-only-invoice",
+    "normalized_values": {
+      "supplier_name": "Studio Rivoli",
+      "supplier_siren": "123456789",
+      "invoice_number": "SR-2026-0324",
+      "invoice_date": "2026-03-24",
+      "amount_ttc": 89.9
+    },
+    "amount_triangle_ok": true,
+    "document_kind": "invoice",
+    "legal_risk_flags": [
+      "siret_siren_only"
+    ]
+  },
+  "expected_outcome": "auto_confirmed",
+  "expected_result": {
+    "chain": "invoice",
+    "expected_core_fields": {
+      "supplier_name": "Studio Rivoli",
+      "supplier_siren": "123456789",
+      "invoice_number": "SR-2026-0324",
+      "invoice_date": "2026-03-24",
+      "amount_ttc": 89.9
+    },
+    "expected_verification_status": "PASS",
+    "expected_required_action_type": null,
+    "expected_reason_codes": []
+  },
+  "expected_verification_status": "PASS",
+  "expected_required_action_type": null,
+  "expected_reason_codes": [],
+  "expected_core_fields": {
+    "supplier_name": "Studio Rivoli",
+    "supplier_siren": "123456789",
+    "invoice_number": "SR-2026-0324",
+    "invoice_date": "2026-03-24",
+    "amount_ttc": 89.9
+  },
+  "failure_type": null,
+  "notes": "A 9-digit SIREN may stay in the supplier_siren field as optional supplier metadata; it must not trigger LEGAL_ELEMENT_RISK."
+}

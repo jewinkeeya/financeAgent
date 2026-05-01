@@ -1,0 +1,6 @@
+{
+  "case": "provider_5xx",
+  "http_status": 500,
+  "message": "provider gateway failed",
+  "expected_reason_code": "PROVIDER_NETWORK_ERROR"
+}

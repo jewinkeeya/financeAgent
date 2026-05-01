@@ -1,0 +1,48 @@
+{
+  "chain": "statement",
+  "sample_id": "ocr_statement_warn_v1",
+  "owner": "finance-platform",
+  "sample_type": "statement_warn",
+  "source_kind": "statement_csv_balance_warn",
+  "trigger_tags": [
+    "model_upgrade",
+    "prompt_change",
+    "tool_change",
+    "checker_change",
+    "release"
+  ],
+  "input_payload": {
+    "source_file_id": "fixture-ocr-statement-warn",
+    "file_text": "Date,Libellé,Montant,Balance\n2026-02-01,Frais de tenue de compte,-10.00,990.00\n2026-02-02,Virement entrant,500.00,1400.00\n",
+    "file_name": "bank_statement_warn.csv",
+    "mime_type": "text/csv"
+  },
+  "expected_outcome": "statement_persisted_with_warning",
+  "expected_result": {
+    "chain": "statement",
+    "expected_core_fields": {
+      "statement_period_start": "2026-02-01",
+      "statement_period_end": "2026-02-02",
+      "transaction_count": 2,
+      "closing_balance": 1400.0
+    },
+    "expected_verification_status": "WARN",
+    "expected_required_action_type": null,
+    "expected_reason_codes": [
+      "balance_check:l1_continuity_mismatch"
+    ]
+  },
+  "expected_verification_status": "WARN",
+  "expected_required_action_type": null,
+  "expected_reason_codes": [
+    "balance_check:l1_continuity_mismatch"
+  ],
+  "expected_core_fields": {
+    "statement_period_start": "2026-02-01",
+    "statement_period_end": "2026-02-02",
+    "transaction_count": 2,
+    "closing_balance": 1400.0
+  },
+  "failure_type": "balance_warning",
+  "notes": "Statement parse produces transactions but balance continuity emits a warning."
+}

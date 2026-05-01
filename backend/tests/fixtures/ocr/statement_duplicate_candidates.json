@@ -1,0 +1,50 @@
+{
+  "chain": "statement",
+  "sample_id": "ocr_statement_duplicate_candidates_v1",
+  "owner": "finance-platform",
+  "sample_type": "statement_duplicate_candidates",
+  "source_kind": "statement_csv_duplicate_candidates",
+  "trigger_tags": [
+    "model_upgrade",
+    "prompt_change",
+    "tool_change",
+    "checker_change",
+    "release"
+  ],
+  "input_payload": {
+    "source_file_id": "fixture-ocr-statement-duplicate-candidates",
+    "file_text": "Date,Description,Amount,Currency,Reference,Counterparty\n2026-03-10,Orange invoice FAC-2026-001,-120.50,EUR,FAC-2026-001,Orange Business\n2026-03-10,Orange invoice FAC-2026-001,-120.50,EUR,FAC-2026-001,Orange Business\n2026-03-11,Office supplies,-42.00,EUR,OFF-2026-03,Office Depot\n2026-03-12,Client transfer,500.00,EUR,TRF-2026-03,Client Demo\n2026-03-13,Cloud hosting,-88.00,EUR,AWS-2026-03,Amazon Web Services\n2026-03-14,Insurance premium,-75.00,EUR,INS-2026-03,Assurance Demo\n2026-03-15,Restaurant card,-31.20,EUR,REST-2026-03,Restaurant Demo\n2026-03-16,Card fees,-12.00,EUR,FEE-2026-03,Bank Demo\n,Cash deposit,250.00,EUR,CASH-2026-03,Cash Desk\n2026-03-18,Operation without amount,,EUR,NOAMT-2026-03,Unknown Counterparty\n",
+    "file_name": "bank_statement_duplicate.csv",
+    "mime_type": "text/csv"
+  },
+  "expected_outcome": "manual_duplicate_resolution_required",
+  "expected_result": {
+    "chain": "statement",
+    "expected_core_fields": {
+      "statement_period_start": "2026-03-10",
+      "statement_period_end": "2026-03-18",
+      "transaction_count": 10,
+      "closing_balance": null
+    },
+    "expected_verification_status": "WARN",
+    "expected_required_action_type": "resolve_duplicate",
+    "expected_reason_codes": [
+      "DATE_COMPLETENESS_WARN",
+      "AMOUNT_COMPLETENESS_WARN"
+    ]
+  },
+  "expected_verification_status": "WARN",
+  "expected_required_action_type": "resolve_duplicate",
+  "expected_reason_codes": [
+    "DATE_COMPLETENESS_WARN",
+    "AMOUNT_COMPLETENESS_WARN"
+  ],
+  "expected_core_fields": {
+    "statement_period_start": "2026-03-10",
+    "statement_period_end": "2026-03-18",
+    "transaction_count": 10,
+    "closing_balance": null
+  },
+  "failure_type": "review_required",
+  "notes": "The parser exposes duplicate_candidates while normal WARN reason codes remain intact; offline benchmark must map that duplicate signal to resolve_duplicate like the worker/store action matrix."
+}

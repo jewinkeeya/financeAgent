@@ -1,0 +1,51 @@
+{
+  "schema": "keeya.real_ledger.batch_invoices.v1",
+  "source": "synthetic_desensitized_replay",
+  "invoices": [
+    {
+      "invoice_id": "DEMO-INV-001",
+      "confirmed_value": true,
+      "issuer": "Supplier Alpha",
+      "amount_minor": 8435,
+      "currency": "EUR",
+      "pcg_code": "606",
+      "business_result_generated": true
+    },
+    {
+      "invoice_id": "DEMO-INV-002",
+      "confirmed_value": true,
+      "issuer": "Hosting Provider",
+      "amount_minor": 24000,
+      "currency": "EUR",
+      "pcg_code": "606",
+      "business_result_generated": true
+    },
+    {
+      "invoice_id": "DEMO-INV-003",
+      "confirmed_value": true,
+      "issuer": "Accounting Service",
+      "amount_minor": 31000,
+      "currency": "EUR",
+      "pcg_code": "622",
+      "business_result_generated": true
+    },
+    {
+      "invoice_id": "DEMO-INV-004",
+      "confirmed_value": true,
+      "issuer": "Software Vendor",
+      "amount_minor": 19520,
+      "currency": "EUR",
+      "pcg_code": "651",
+      "business_result_generated": true
+    },
+    {
+      "invoice_id": "DEMO-INV-005",
+      "confirmed_value": true,
+      "issuer": "Legal Service",
+      "amount_minor": 27500,
+      "currency": "EUR",
+      "pcg_code": "622",
+      "business_result_generated": true
+    }
+  ]
+}

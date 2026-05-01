@@ -1,0 +1,15 @@
+{
+  "sample_id": "ocr_confirm_finance_desktop_reference_metadata",
+  "prompt_id": "ocr.confirm_parsed_fields",
+  "role": "finance",
+  "channel": "desktop",
+  "case_kind": "reference_metadata",
+  "expected_reference": {
+    "prompt_version": "2026-04-14.v2",
+    "prompt_path": "backend/prompts/tasks/ingestion/confirm_parsed_fields.md",
+    "module_hint": "ocr",
+    "supported_contexts": [
+      "finance:desktop"
+    ]
+  }
+}

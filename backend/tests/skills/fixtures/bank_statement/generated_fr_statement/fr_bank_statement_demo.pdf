@@ -1,0 +1,80 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+6 0 obj
+<< /Length 992 >>
+stream
+BT
+50 790 Td
+14 TL
+/F2 14 Tf
+(Banque Demo France - Releve de compte) Tj
+T*
+/F1 10 Tf
+(Titulaire: SAS Demo Boulangerie) Tj
+T*
+(IBAN: FR76 3000 6000 0112 3456 7890 189) Tj
+T*
+(BIC: DEMOFRPPXXX) Tj
+T*
+(Periode: 2026-03-01 au 2026-03-31) Tj
+T*
+(Devise: EUR) Tj
+T*
+(Solde initial: 12000.00 EUR) Tj
+T*
+(Solde final: 10221.70 EUR) Tj
+T*
+/F2 10 Tf
+(Operations) Tj
+T*
+/F1 10 Tf
+(2026-03-03 VIREMENT CLIENT ACME SAS 2450.00 14450.00 EUR) Tj
+T*
+(2026-03-04 PRELEVEMENT URSSAF ILE DE FRANCE -680.40 13769.60 EUR) Tj
+T*
+(2026-03-06 CARTE SNCF PRO -86.20 13683.40 EUR) Tj
+T*
+(2026-03-08 CB RESTAURANT LYON PART DIEU -42.80 13640.60 EUR) Tj
+T*
+(2026-03-12 VIREMENT SALAIRES MARS -3200.00 10440.60 EUR) Tj
+T*
+(2026-03-18 REMISE CHEQUE CLIENT DURAND 1250.00 11690.60 EUR) Tj
+T*
+(2026-03-22 PRELEVEMENT LOYER BUREAU PARIS -1450.00 10240.60 EUR) Tj
+T*
+(2026-03-29 FRAIS BANCAIRES TENUE DE COMPTE -18.90 10221.70 EUR) Tj
+T*
+/F1 9 Tf
+(Document de test fictif - ne pas utiliser comme justificatif bancaire.) Tj
+ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000257 00000 n 
+0000000327 00000 n 
+0000000402 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+1444
+%%EOF

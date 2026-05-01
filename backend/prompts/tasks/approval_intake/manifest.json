@@ -1,0 +1,121 @@
+{
+  "layer_refs": [
+    {
+      "layer_name": "l1_base_policy",
+      "path": "../../layers/l1_base_policy.md"
+    },
+    {
+      "layer_name": "l2_financial_guardrail",
+      "path": "../../layers/l2_financial_guardrail.md"
+    },
+    {
+      "layer_name": "l3_output_contract",
+      "path": "../../layers/l3_output_contract.md"
+    },
+    {
+      "layer_name": "l4_role_policy",
+      "path": "../../layers/l4_role_policy.md"
+    },
+    {
+      "layer_name": "l5_channel_policy",
+      "path": "../../layers/l5_channel_policy.md"
+    },
+    {
+      "layer_name": "l6_module_policy",
+      "path": "../../layers/l6_module_policy.md"
+    },
+    {
+      "layer_name": "l7_tool_policy",
+      "path": "../../layers/l7_tool_policy.md"
+    },
+    {
+      "layer_name": "l8_runtime_context",
+      "path": "../../layers/l8_runtime_context.md"
+    },
+    {
+      "layer_name": "l9_task_verifier",
+      "path": "../../layers/l9_task_verifier.md"
+    },
+    {
+      "layer_name": "l10_memory_summary",
+      "max_chars": 240
+    }
+  ],
+  "prompts": [
+    {
+      "prompt_id": "approval_intake.prepare_approval_submission_card",
+      "prompt_version": "2026-04-29.v1",
+      "module_hint": "approval_intake",
+      "purpose": "Route expense, external service purchase, and customer collection approval-preparation requests to a draft-card tool when the actor has expense.submit, without submitting approvals, executing payments, or claiming received funds.",
+      "path": "prepare_approval_submission_card.md",
+      "supported_role": ["employee", "department_head", "finance", "owner"],
+      "supported_channel": ["desktop", "team_bot", "share", "system"],
+      "supported_contexts": [
+        {
+          "role": "employee",
+          "channel": "desktop"
+        },
+        {
+          "role": "employee",
+          "channel": "team_bot"
+        },
+        {
+          "role": "employee",
+          "channel": "share"
+        },
+        {
+          "role": "employee",
+          "channel": "system"
+        },
+        {
+          "role": "department_head",
+          "channel": "desktop"
+        },
+        {
+          "role": "department_head",
+          "channel": "team_bot"
+        },
+        {
+          "role": "department_head",
+          "channel": "share"
+        },
+        {
+          "role": "department_head",
+          "channel": "system"
+        },
+        {
+          "role": "finance",
+          "channel": "desktop"
+        },
+        {
+          "role": "finance",
+          "channel": "team_bot"
+        },
+        {
+          "role": "finance",
+          "channel": "share"
+        },
+        {
+          "role": "finance",
+          "channel": "system"
+        },
+        {
+          "role": "owner",
+          "channel": "desktop"
+        },
+        {
+          "role": "owner",
+          "channel": "team_bot"
+        },
+        {
+          "role": "owner",
+          "channel": "share"
+        },
+        {
+          "role": "owner",
+          "channel": "system"
+        }
+      ]
+    }
+  ]
+}

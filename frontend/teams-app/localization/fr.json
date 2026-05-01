@@ -1,0 +1,10 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.17/MicrosoftTeams.Localization.schema.json",
+  "name.short": "Keeya Finance",
+  "name.full": "Keeya Finance",
+  "description.short": "Espace de travail des tâches financières Keeya.",
+  "description.full": "Application personnelle Keeya Finance pour Teams avec chat bot, approbations, tâches et paramètres.",
+  "staticTabs[1].name": "Approbations",
+  "staticTabs[2].name": "Tâches",
+  "staticTabs[3].name": "Paramètres"
+}

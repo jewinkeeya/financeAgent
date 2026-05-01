@@ -1,0 +1,11 @@
+version: "nl2sql_semantic_v1"
+synonyms:
+  "营收": "收入"
+  "revenue": "收入"
+  "income": "收入"
+  "expense": "支出"
+  "expenses": "支出"
+  "cash flow": "现金流"
+  "net cash flow": "净现金流"
+  "top n": "TopN"
+  "排行": "TopN"

@@ -1,0 +1,44 @@
+{
+  "name": "desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm dev:local",
+    "dev:local": "node scripts/desktop-web-runner.mjs tauri-dev --mode local",
+    "dev:development": "node scripts/desktop-web-runner.mjs tauri-dev --mode development",
+    "dev:sit": "node scripts/desktop-web-runner.mjs tauri-dev --mode sit",
+    "dev:production": "node scripts/desktop-web-runner.mjs tauri-dev --mode production",
+    "build": "pnpm build:app:production",
+    "build:app": "pnpm build:app:production",
+    "build:app:development": "node scripts/desktop-web-runner.mjs tauri-build --mode development -b app",
+    "build:app:sit": "node scripts/desktop-web-runner.mjs tauri-build --mode sit -b app",
+    "build:app:production": "node scripts/desktop-web-runner.mjs tauri-build --mode production -b app",
+    "build:dmg": "pnpm build:dmg:production",
+    "build:dmg:development": "pnpm build:app:development && ./scripts/package-dmg.sh --mode development",
+    "build:dmg:sit": "pnpm build:app:sit && ./scripts/package-dmg.sh --mode sit",
+    "build:dmg:production": "pnpm build:app:production && ./scripts/package-dmg.sh --mode production",
+    "build:dmg:tauri": "pnpm build:dmg:tauri:production",
+    "build:dmg:tauri:development": "node scripts/desktop-web-runner.mjs tauri-build --mode development -b dmg",
+    "build:dmg:tauri:sit": "node scripts/desktop-web-runner.mjs tauri-build --mode sit -b dmg",
+    "build:dmg:tauri:production": "node scripts/desktop-web-runner.mjs tauri-build --mode production -b dmg",
+    "build:windows": "pnpm build:windows:production",
+    "build:windows:development": "node scripts/desktop-web-runner.mjs tauri-build --mode development -b msi,nsis",
+    "build:windows:sit": "node scripts/desktop-web-runner.mjs tauri-build --mode sit -b msi,nsis",
+    "build:windows:production": "node scripts/desktop-web-runner.mjs tauri-build --mode production -b msi,nsis",
+    "build:all": "pnpm build:all:production",
+    "build:all:development": "node scripts/desktop-web-runner.mjs tauri-build --mode development",
+    "build:all:sit": "node scripts/desktop-web-runner.mjs tauri-build --mode sit",
+    "build:all:production": "node scripts/desktop-web-runner.mjs tauri-build --mode production",
+    "info": "tauri info",
+    "test": "node --test scripts/*.test.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.10.1"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.10.1",
+    "typescript": "5.9.3"
+  }
+}

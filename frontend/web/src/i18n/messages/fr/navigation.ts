@@ -1,0 +1,18 @@
+export const navigationMessagesFr = {
+    artifactsGroup: "Artefacts",
+    approvals: "Approbations",
+    collapseSidebar: "Réduire la barre latérale",
+    dashboard: "Tableau de bord",
+    invoices: "Factures",
+    expandSidebar: "Développer la barre latérale",
+    mainChat: "Chat principal",
+    logout: "Déconnexion",
+    pending: "En attente",
+    postingFlow: "Flux de comptabilisation",
+    reconciliation: "Rapprochement",
+    reports: "Rapports",
+    settings: "Paramètres",
+    transactions: "Transactions",
+    workspaceHome: "Ouvrir l'accueil de l'espace de travail",
+    workspaceGroup: "Espace de travail",
+  } as const;

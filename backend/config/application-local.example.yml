@@ -1,0 +1,51 @@
+# 本地邮件配置示例（不会自动生效，复制为 backend/config/application-local.yml 后生效）
+# 注意：
+# 1) 真实密钥只放在本机，不要提交到 Git。
+# 2) 环境变量优先级高于本文件，同名环境变量会覆盖这里的值。
+
+security:
+  # 本地 Teams integration 加密 key 示例。生产/SIT 仍优先使用环境变量或密钥管理。
+  secret-encryption-key: "replace-with-local-development-key"
+
+workflow:
+  mail:
+    # 可选值：aliyun / smtp / noop
+    provider: noop
+    spring:
+      # 当 provider=smtp 时，是否允许 SMTP 通道实际发送。
+      enabled: false
+
+approval_mail:
+  real_test:
+    # 真实发送测试门禁：true 才会执行 test_aliyun_mail_sender_sends_real_email_when_enabled
+    enabled: false
+    # 真实发送测试收件人（仅用于测试）
+    to: "your-real-mail@example.com"
+
+aliyun:
+  mail:
+    enabled: false
+    access-key-id: "replace-with-local-mail-key-id"
+    access-key-secret: "replace-with-local-mail-key-secret"
+    region-id: cn-hangzhou
+    account-name: "请填写阿里云发信地址（如 noreply@example.com）"
+    from-alias: "Keeya审批系统"
+    reply-to-address: false
+    address-type: 1
+    endpoint: https://dm.aliyuncs.com/
+
+spring:
+  mail:
+    host: smtp.qq.com
+    port: 465
+    username: "请填写 SMTP 用户名"
+    password: "请填写 SMTP 密码或授权码"
+    # 可选：未配置时默认复用 username 作为发件地址。
+    from: "noreply@example.com"
+    properties:
+      mail:
+        smtp:
+          starttls:
+            enable: false
+          ssl:
+            enable: true

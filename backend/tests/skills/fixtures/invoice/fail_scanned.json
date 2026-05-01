@@ -1,0 +1,15 @@
+{
+  "document_type": "unknown",
+  "supplier_name": null,
+  "supplier_siren": null,
+  "supplier_tva_no": null,
+  "invoice_number": null,
+  "invoice_date": null,
+  "amount_ht": null,
+  "tva_rate": null,
+  "tva_amount": null,
+  "amount_ttc": null,
+  "currency": "EUR",
+  "parsing_confidence": "low",
+  "parsing_notes": "SCANNED_PDF_DETECTED"
+}

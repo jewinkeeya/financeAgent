@@ -1,0 +1,83 @@
+{
+  "transaction": {
+    "booked_at": "2026-04-18T00:00:00+00:00",
+    "amount_minor": -12050,
+    "currency": "EUR",
+    "counterparty_name": "Orange Business",
+    "description": "Orange Business invoice E2E-APPROVAL-20260426-001",
+    "bank_reference": "E2E-APPROVAL-20260426-001",
+    "reconciliation_status": "Matched"
+  },
+  "classification": {
+    "pcg_code": "626",
+    "pcg_name_fr": "Frais postaux et telecommunications",
+    "pcg_name_en": "Telecom and Internet",
+    "classification_status": "auto_classified",
+    "reconciliation_status": "Matched",
+    "confidence": 0.97,
+    "source": "approval_ticket_inference",
+    "reasoning": "approved voucher e2e fixture"
+  },
+  "allocation": {
+    "allocated_amount_minor": 12050,
+    "currency": "EUR",
+    "allocation_direction": "outbound",
+    "match_mode": "auto_1_1",
+    "confidence": 1.0,
+    "status": "confirmed",
+    "match_evidence_json": {
+      "payment_execution_ref": "E2E-PAYREF-20260426-001",
+      "payment_export_batch_no": "E2E-EXPORT-20260426-001"
+    }
+  },
+  "posting_templates": [
+    {
+      "id": "tpl_expense_recognition_v1",
+      "template_code": "tpl_expense_recognition_v1",
+      "event_type": "expense_recognition",
+      "scenario_code": "default",
+      "entry_mode": "recognition",
+      "line_matrix_json": [
+        {
+          "line_no": 1,
+          "side": "debit",
+          "pcg_selector": "classification_pcg",
+          "amount_source": "amount_minor"
+        },
+        {
+          "line_no": 2,
+          "side": "credit",
+          "pcg_selector": "401",
+          "amount_source": "amount_minor"
+        }
+      ],
+      "dimension_policy_json": {
+        "requires_ticket": true
+      }
+    },
+    {
+      "id": "tpl_supplier_settlement_v1",
+      "template_code": "tpl_supplier_settlement_v1",
+      "event_type": "supplier_settlement",
+      "scenario_code": "default",
+      "entry_mode": "settlement",
+      "line_matrix_json": [
+        {
+          "line_no": 1,
+          "side": "debit",
+          "pcg_selector": "401",
+          "amount_source": "amount_minor"
+        },
+        {
+          "line_no": 2,
+          "side": "credit",
+          "pcg_selector": "512",
+          "amount_source": "amount_minor"
+        }
+      ],
+      "dimension_policy_json": {
+        "requires_allocation_group": true
+      }
+    }
+  ]
+}

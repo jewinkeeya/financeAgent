@@ -1,0 +1,48 @@
+{
+  "chain": "statement",
+  "sample_id": "ocr_statement_unsupported_format_v1",
+  "owner": "finance-platform",
+  "sample_type": "statement_fail_unsupported_format",
+  "source_kind": "statement_unsupported_format",
+  "trigger_tags": [
+    "model_upgrade",
+    "prompt_change",
+    "tool_change",
+    "checker_change",
+    "release"
+  ],
+  "input_payload": {
+    "source_file_id": "fixture-ocr-statement-unsupported-format",
+    "file_text": "This workbook export is intentionally not parseable as CSV OFX or text PDF",
+    "file_name": "statement.xlsx",
+    "mime_type": "application/vnd.ms-excel"
+  },
+  "expected_outcome": "statement_rejected",
+  "expected_result": {
+    "chain": "statement",
+    "expected_core_fields": {
+      "statement_period_start": null,
+      "statement_period_end": null,
+      "transaction_count": 0,
+      "closing_balance": null
+    },
+    "expected_verification_status": "FAIL",
+    "expected_required_action_type": "mark_invalid",
+    "expected_reason_codes": [
+      "UNSUPPORTED_FORMAT"
+    ]
+  },
+  "expected_verification_status": "FAIL",
+  "expected_required_action_type": "mark_invalid",
+  "expected_reason_codes": [
+    "UNSUPPORTED_FORMAT"
+  ],
+  "expected_core_fields": {
+    "statement_period_start": null,
+    "statement_period_end": null,
+    "transaction_count": 0,
+    "closing_balance": null
+  },
+  "failure_type": "input_not_supported",
+  "notes": "Unsupported bank statement formats are invalid-file failures and must surface mark_invalid, matching the API action matrix for xlsx uploads."
+}

@@ -1,0 +1,82 @@
+{
+  "case_kind": "reference_metadata",
+  "expectations": [
+    {
+      "prompt_id": "reconciliation.match_invoice",
+      "prompt_version": "2026-04-16.v1",
+      "manifest_path": "backend/prompts/tasks/reconciliation/manifest.json",
+      "prompt_path": "backend/prompts/tasks/reconciliation/match_invoice.md",
+      "module_hint": "reconciliation",
+      "supported_contexts": [
+        "finance:desktop"
+      ]
+    },
+    {
+      "prompt_id": "reconciliation.classify_transactions",
+      "prompt_version": "2026-04-16.v1",
+      "manifest_path": "backend/prompts/tasks/reconciliation/manifest.json",
+      "prompt_path": "backend/prompts/tasks/reconciliation/classify_transactions.md",
+      "module_hint": "reconciliation",
+      "supported_contexts": [
+        "finance:desktop"
+      ]
+    },
+    {
+      "prompt_id": "reconciliation.update_classification",
+      "prompt_version": "2026-04-16.v1",
+      "manifest_path": "backend/prompts/tasks/reconciliation/manifest.json",
+      "prompt_path": "backend/prompts/tasks/reconciliation/update_classification.md",
+      "module_hint": "reconciliation",
+      "supported_contexts": [
+        "finance:desktop"
+      ]
+    },
+    {
+      "prompt_id": "reporting.generate_report",
+      "prompt_version": "2026-04-16.v1",
+      "manifest_path": "backend/prompts/tasks/reports/manifest.json",
+      "prompt_path": "backend/prompts/tasks/reports/generate_report.md",
+      "module_hint": "reporting",
+      "supported_contexts": [
+        "finance:desktop"
+      ]
+    },
+    {
+      "prompt_id": "analysis.nl_query",
+      "prompt_version": "2026-04-16.v1",
+      "manifest_path": "backend/prompts/tasks/analysis/manifest.json",
+      "prompt_path": "backend/prompts/tasks/analysis/nl_query.md",
+      "module_hint": "analysis",
+      "supported_contexts": [
+        "finance:desktop"
+      ]
+    }
+  ],
+  "approval_intake_expectations": [
+    {
+      "prompt_id": "approval_intake.prepare_approval_submission_card",
+      "prompt_version": "2026-04-29.v1",
+      "manifest_path": "backend/prompts/tasks/approval_intake/manifest.json",
+      "prompt_path": "backend/prompts/tasks/approval_intake/prepare_approval_submission_card.md",
+      "module_hint": "approval_intake",
+      "supported_contexts": [
+        "employee:desktop",
+        "employee:team_bot",
+        "employee:share",
+        "employee:system",
+        "department_head:desktop",
+        "department_head:team_bot",
+        "department_head:share",
+        "department_head:system",
+        "finance:desktop",
+        "finance:team_bot",
+        "finance:share",
+        "finance:system",
+        "owner:desktop",
+        "owner:team_bot",
+        "owner:share",
+        "owner:system"
+      ]
+    }
+  ]
+}

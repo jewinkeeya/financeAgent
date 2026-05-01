@@ -1,0 +1,14 @@
+{
+  "rule_version": "fr_pcg_2026_v1",
+  "tolerances": {
+    "minor_unit": 1,
+    "bilan_balance_minor": 1,
+    "cross_report_minor": 1
+  },
+  "bank_statement_limitations": {
+    "severity": "info",
+    "always_show": true,
+    "message_fr": "Ce rapport est etabli sur base de tresorerie a partir des releves bancaires importes. Il ne constitue pas des comptes annuels au sens du Code de commerce.",
+    "message_en": "This report is prepared on a cash basis from imported bank statements only. It does not constitute annual accounts under the Code de commerce."
+  }
+}

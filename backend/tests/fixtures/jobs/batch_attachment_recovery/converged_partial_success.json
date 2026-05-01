@@ -1,0 +1,64 @@
+{
+  "now": "2026-04-26T10:00:00+00:00",
+  "expected_branch": "finalize",
+  "expected_recovery_decision": "converge_succeeded",
+  "expected_business_result_written": true,
+  "job": {
+    "id": "job_batch_converge",
+    "company_id": "company_demo",
+    "job_type": "batch_attachment_process",
+    "source_channel": "desktop",
+    "initiator_id": "user_finance_1",
+    "business_ref_type": "source_batch",
+    "business_ref_id": "batch_converge",
+    "task_state": "running",
+    "verification_status": "pending",
+    "dedupe_key": "batch_attachment_process:batch_converge",
+    "job_version": 1,
+    "current_job_item_id": "item_batch_converge_1",
+    "attempt_count": 1,
+    "max_attempts": 3,
+    "retryable": true
+  },
+  "items": [
+    {
+      "id": "item_batch_converge_1",
+      "job_id": "job_batch_converge",
+      "item_key": "f001",
+      "seq_no": 1,
+      "task_state": "succeeded",
+      "job_version": 1,
+      "resume_target": "file_batch_1",
+      "attempt_count": 1,
+      "max_attempts": 3,
+      "retryable": true,
+      "lease_expires_at": null,
+      "heartbeat_at": null,
+      "last_error": null
+    },
+    {
+      "id": "item_batch_converge_2",
+      "job_id": "job_batch_converge",
+      "item_key": "f002",
+      "seq_no": 2,
+      "task_state": "failed",
+      "job_version": 1,
+      "resume_target": "file_batch_2",
+      "attempt_count": 1,
+      "max_attempts": 3,
+      "retryable": true,
+      "lease_expires_at": null,
+      "heartbeat_at": null,
+      "last_error": "{\"error_code\":\"OCR_RESULT_FAILED\",\"failure_reason\":\"OCR result failed verification\",\"next_action\":\"retry_batch\"}"
+    }
+  ],
+  "snapshots": {
+    "file_batch_1": {
+      "job_id": "child_ocr_1",
+      "task_state": "succeeded",
+      "verification_status": "PASS",
+      "required_action_type": null,
+      "error_code": null
+    }
+  }
+}

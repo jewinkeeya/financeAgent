@@ -1,0 +1,23 @@
+{
+  "source_batch_id": "batch_2026_04_ocr_all_confirmed",
+  "file_results": [
+    {
+      "file_id": "file_01",
+      "status": "confirmed",
+      "next_action": null,
+      "error_code": null
+    },
+    {
+      "file_id": "file_02",
+      "status": "confirmed",
+      "next_action": null,
+      "error_code": null
+    },
+    {
+      "file_id": "file_03",
+      "status": "confirmed",
+      "next_action": null,
+      "error_code": null
+    }
+  ]
+}

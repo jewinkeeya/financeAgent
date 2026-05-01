@@ -1,0 +1,20 @@
+{
+  "sample_id": "ocr_parse_invoice_finance_desktop_invalid_runtime_injection_guard",
+  "prompt_id": "ocr.parse_invoice_document",
+  "role": "finance",
+  "channel": "desktop",
+  "case_kind": "invalid_context_guard",
+  "guard_target": "resolve_ocr_prompt_runtime",
+  "runtime_context": {
+    "actor_id": "user_finance_1",
+    "source_channel": "desktop",
+    "locale": "fr-FR",
+    "company_id": "company_demo"
+  },
+  "runtime_overrides": {
+    "team_bot_mode": "upload_entry",
+    "mode": "upload_entry"
+  },
+  "expected_exception_type": "InvalidOcrPromptContextError",
+  "expected_message_fragment": "must not include team_bot_mode injection"
+}

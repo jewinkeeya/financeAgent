@@ -1,0 +1,11 @@
+{
+  "supplier_name": "Orange Business",
+  "invoice_number": "E2E-APPROVAL-20260426-001",
+  "invoice_date": "2026-04-16T00:00:00+00:00",
+  "amount_ttc": 120.5,
+  "currency": "EUR",
+  "document_type": "facture",
+  "verification_status": "PASS",
+  "confirmation_status": "confirmed",
+  "suggested_pcg_code": "626"
+}

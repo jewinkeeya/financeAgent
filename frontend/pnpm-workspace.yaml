@@ -1,0 +1,6 @@
+packages:
+  - web
+  - desktop
+  - teams-app
+  - ui
+  - contracts

@@ -1,0 +1,46 @@
+{
+  "rule_version": "fr_pcg_2026_v1",
+  "global_fallback": {
+    "default_format": "abrege",
+    "default_enterprise_type": "petite",
+    "explanation": "当账户尚未绑定 enterprise_type 且用户未显式指定报表格式时，当前 Demo 默认按 petite -> abrege 兜底渲染。"
+  },
+  "format_rules": {
+    "micro": {
+      "bilan": "abrege",
+      "pnl": "abrege",
+      "mapping_files": {
+        "bilan": "bilan_abrege.json",
+        "pnl": "pnl_abrege.json"
+      }
+    },
+    "petite": {
+      "bilan": "abrege",
+      "pnl": "abrege",
+      "mapping_files": {
+        "bilan": "bilan_abrege.json",
+        "pnl": "pnl_abrege.json"
+      }
+    },
+    "moyenne": {
+      "bilan": "base",
+      "pnl": "abrege",
+      "mapping_files": {
+        "bilan": "bilan_base.json",
+        "pnl": "pnl_abrege.json"
+      }
+    },
+    "grande": {
+      "bilan": "base",
+      "pnl": "base",
+      "mapping_files": {
+        "bilan": "bilan_base.json",
+        "pnl": "pnl_base.json"
+      }
+    }
+  },
+  "override_rules": {
+    "user_can_choose_more_detailed": true,
+    "user_can_choose_less_detailed": false
+  }
+}

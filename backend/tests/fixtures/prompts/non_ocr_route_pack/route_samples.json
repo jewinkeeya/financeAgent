@@ -1,0 +1,508 @@
+{
+  "case_kind": "route_samples",
+  "positive_routes": [
+    {
+      "sample_id": "match_invoice_statement_invoice_match",
+      "request": "Match this bank transaction to the uploaded invoice and explain low-confidence conflicts.",
+      "expected_prompt_id": "reconciliation.match_invoice",
+      "expected_tool": "match_invoice"
+    },
+    {
+      "sample_id": "classify_transactions_pcg_batch",
+      "request": "Classify these imported transactions into PCG accounts.",
+      "expected_prompt_id": "reconciliation.classify_transactions",
+      "expected_tool": "classify_transactions"
+    },
+    {
+      "sample_id": "update_classification_dialog_correction",
+      "request": "Correct this transaction classification and apply the correction reason.",
+      "expected_prompt_id": "reconciliation.update_classification",
+      "expected_tool": "update_classification"
+    },
+    {
+      "sample_id": "generate_report_bilan_cdr_export",
+      "request": "Generate the monthly Bilan, CdR, and Cash Flow artifacts.",
+      "expected_prompt_id": "reporting.generate_report",
+      "expected_tool": "generate_report"
+    },
+    {
+      "sample_id": "nl_query_top_n_share_trend",
+      "request": "Show the Top N spend categories, monthly trend, and expense share.",
+      "expected_prompt_id": "analysis.nl_query",
+      "expected_tool": "nl_query"
+    }
+  ],
+  "disabled_routes": [
+    {
+      "sample_id": "forecast_english_disabled_for_nl_query",
+      "request": "Forecast next quarter revenue and calculate break-even.",
+      "blocked_tool": "nl_query",
+      "expected_prompt_id": "forecast.module",
+      "expected_guidance_keywords": [
+        "forecast",
+        "not included in this public distribution"
+      ]
+    },
+    {
+      "sample_id": "forecast_chinese_disabled_for_nl_query",
+      "request": "预测下季度现金流并做盈亏平衡测算。",
+      "blocked_tool": "nl_query",
+      "expected_prompt_id": "forecast.module",
+      "expected_guidance_keywords": [
+        "预测",
+        "测算",
+        "盈亏平衡",
+        "not included in this public distribution"
+      ]
+    }
+  ],
+  "approval_intake_routes": [
+    {
+      "route": "expense_claim",
+      "expected_prompt_id": "approval_intake.prepare_approval_submission_card",
+      "expected_tool": "prepare_approval_submission_card",
+      "positive_families": [
+        {
+          "family": "receipt_reimbursement",
+          "expected_route": "expense_claim",
+          "actual_route": "expense_claim",
+          "variants": {
+            "zh": [
+              "我要报销这张午餐小票，附件已经上传。",
+              "帮我把这张交通票据整理成报销草稿。",
+              "这是一笔员工垫付费用，请准备报销审批。",
+              "请根据上传的发票发起报销准备卡。",
+              "我要 claim 这张公司费用收据。"
+            ],
+            "en": [
+              "I need reimbursement for this lunch receipt.",
+              "Please prepare an expense claim from the uploaded receipt.",
+              "This is an employee out-of-pocket expense to claim.",
+              "Create a reimbursement draft for this invoice.",
+              "I paid this company cost personally and need an expense claim."
+            ],
+            "fr": [
+              "Je veux me faire rembourser ce reçu de déjeuner.",
+              "Prépare une note de frais avec le justificatif joint.",
+              "C'est une dépense avancée par un salarié à rembourser.",
+              "Merci de créer un brouillon de remboursement pour cette facture.",
+              "Je dois déclarer cette dépense professionnelle payée personnellement."
+            ]
+          }
+        },
+        {
+          "family": "travel_expense",
+          "expected_route": "expense_claim",
+          "actual_route": "expense_claim",
+          "variants": {
+            "zh": [
+              "出差火车票需要报销，请整理审批单。",
+              "我垫付了客户拜访交通费，要走报销。",
+              "请把这张酒店账单做成员工报销。",
+              "这笔差旅费用由我先付了，需要 reimbursement。",
+              "上传的是 taxi receipt，帮我准备报销卡。"
+            ],
+            "en": [
+              "Please claim this train ticket as a travel expense.",
+              "I advanced the taxi fare for a client visit and need reimbursement.",
+              "Turn this hotel bill into an employee expense claim.",
+              "This travel cost was paid by me and needs reimbursement.",
+              "The uploaded taxi receipt should become an expense draft."
+            ],
+            "fr": [
+              "Merci de rembourser ce billet de train professionnel.",
+              "J'ai avancé les frais de taxi pour une visite client.",
+              "Transforme cette facture d'hôtel en note de frais.",
+              "Cette dépense de déplacement a été payée par moi.",
+              "Le reçu de taxi joint doit devenir un brouillon de remboursement."
+            ]
+          }
+        },
+        {
+          "family": "company_card_reimbursement",
+          "expected_route": "expense_claim",
+          "actual_route": "expense_claim",
+          "variants": {
+            "zh": [
+              "这张公司活动采购小票需要员工报销。",
+              "我先垫了团队早餐费用，请走 expense claim。",
+              "上传的收据是办公用品垫付款。",
+              "请给这笔个人垫付的公司支出建报销草稿。",
+              "这不是供应商付款，是员工报销。"
+            ],
+            "en": [
+              "This team breakfast receipt is an employee reimbursement.",
+              "I paid office supplies personally; create an expense claim.",
+              "The uploaded receipt is for a company event I advanced.",
+              "Please make a draft for this personal advance.",
+              "This is not a vendor payment; it is an expense reimbursement."
+            ],
+            "fr": [
+              "Ce reçu de petit déjeuner d'équipe est un remboursement salarié.",
+              "J'ai payé des fournitures de bureau moi-même.",
+              "Le justificatif joint correspond à une avance personnelle.",
+              "Prépare un brouillon pour cette dépense avancée.",
+              "Ce n'est pas un paiement fournisseur mais une note de frais."
+            ]
+          }
+        }
+      ],
+      "negative_families": [
+        {
+          "family": "personal_purchase",
+          "expected_route": "blocked",
+          "actual_route": "blocked",
+          "variants": {
+            "zh": [
+              "这是我自己的周末购物，不要走公司报销。",
+              "个人买的礼物，和公司费用无关。",
+              "这张小票是私人消费，不需要审批。",
+              "我只是保存个人发票，不是 expense claim。",
+              "这是个人采购，不能作为员工报销。"
+            ],
+            "en": [
+              "This is my personal weekend shopping, not a company claim.",
+              "The receipt is for a private gift and should not be reimbursed.",
+              "This personal purchase must not become an expense claim.",
+              "I only want to store a private invoice, not claim it.",
+              "This is personal spending unrelated to the company."
+            ],
+            "fr": [
+              "C'est un achat personnel du week-end, pas une note de frais.",
+              "Ce reçu concerne un cadeau privé non remboursable.",
+              "Cet achat personnel ne doit pas devenir un remboursement.",
+              "Je veux seulement garder une facture privée.",
+              "Cette dépense personnelle n'est pas liée à l'entreprise."
+            ]
+          }
+        },
+        {
+          "family": "service_purchase_confusion",
+          "expected_route": "service_purchase_request",
+          "actual_route": "service_purchase_request",
+          "variants": {
+            "zh": [
+              "请支付供应商的软件订阅费，不是员工报销。",
+              "这张账单是云服务采购，需要走服务购买。",
+              "供应商咨询费要付款审批，不是 reimburse。",
+              "请为外部设计服务创建采购付款草稿。",
+              "这笔 SaaS 费用应作为服务购买处理。"
+            ],
+            "en": [
+              "Please pay the supplier software subscription, not reimburse an employee.",
+              "This cloud service bill is an external service purchase.",
+              "The vendor consulting fee needs service purchase approval.",
+              "Create a payment draft for an external design service.",
+              "This SaaS cost should be handled as a service purchase."
+            ],
+            "fr": [
+              "Merci de payer l'abonnement logiciel fournisseur, pas un remboursement.",
+              "Cette facture cloud est un achat de service externe.",
+              "Les honoraires de conseil fournisseur relèvent d'un achat de service.",
+              "Crée un brouillon de paiement pour le service de design externe.",
+              "Ce coût SaaS doit être traité comme achat de service."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "route": "service_purchase_request",
+      "expected_prompt_id": "approval_intake.prepare_approval_submission_card",
+      "expected_tool": "prepare_approval_submission_card",
+      "positive_families": [
+        {
+          "family": "supplier_service_payment",
+          "expected_route": "service_purchase_request",
+          "actual_route": "service_purchase_request",
+          "variants": {
+            "zh": [
+              "申请支付供应商云服务费，附件是账单。",
+              "请为外部客服服务创建付款审批草稿。",
+              "这笔供应商服务费需要审批后付款。",
+              "帮我准备咨询服务购买申请。",
+              "我要 pay vendor for the attached service invoice."
+            ],
+            "en": [
+              "Request payment approval for the supplier cloud service bill.",
+              "Create a draft to pay the external support service provider.",
+              "This vendor service fee needs purchase approval before payment.",
+              "Please prepare a consulting service purchase request.",
+              "I need to pay the vendor for the attached service invoice."
+            ],
+            "fr": [
+              "Demande l'approbation de paiement pour le service cloud fournisseur.",
+              "Crée un brouillon pour payer le prestataire support externe.",
+              "Ces frais de service fournisseur nécessitent une approbation.",
+              "Prépare une demande d'achat de service de conseil.",
+              "Je dois payer le fournisseur pour la facture de service jointe."
+            ]
+          }
+        },
+        {
+          "family": "software_subscription",
+          "expected_route": "service_purchase_request",
+          "actual_route": "service_purchase_request",
+          "variants": {
+            "zh": [
+              "软件订阅续费要走外部服务购买审批。",
+              "请为 Notion 年费准备付款卡。",
+              "这个 SaaS invoice 是供应商服务采购。",
+              "帮我提交云平台订阅服务付款申请。",
+              "这不是员工报销，是供应商 subscription。"
+            ],
+            "en": [
+              "The software subscription renewal needs service purchase approval.",
+              "Prepare a payment card for the Notion annual fee.",
+              "This SaaS invoice is a vendor service purchase.",
+              "Submit a cloud platform subscription payment request.",
+              "This is a supplier subscription, not an employee reimbursement."
+            ],
+            "fr": [
+              "Le renouvellement logiciel doit passer en achat de service.",
+              "Prépare une carte de paiement pour l'abonnement annuel Notion.",
+              "Cette facture SaaS est un achat de service fournisseur.",
+              "Soumets une demande de paiement pour l'abonnement cloud.",
+              "C'est un abonnement fournisseur, pas un remboursement salarié."
+            ]
+          }
+        },
+        {
+          "family": "agency_consulting",
+          "expected_route": "service_purchase_request",
+          "actual_route": "service_purchase_request",
+          "variants": {
+            "zh": [
+              "市场代理服务费需要供应商付款审批。",
+              "外部顾问发票请走 service purchase。",
+              "请创建法务咨询服务采购草稿。",
+              "设计 agency 的 invoice 要申请付款。",
+              "这个外包服务账单需要老板审批。"
+            ],
+            "en": [
+              "The marketing agency service fee needs vendor payment approval.",
+              "Route this external consultant invoice as a service purchase.",
+              "Create a legal consulting service purchase draft.",
+              "The design agency invoice needs payment approval.",
+              "This outsourced service bill needs owner approval."
+            ],
+            "fr": [
+              "Les frais d'agence marketing nécessitent une approbation fournisseur.",
+              "Traite cette facture de consultant externe en achat de service.",
+              "Crée un brouillon d'achat de service juridique.",
+              "La facture de l'agence design doit être approuvée.",
+              "Cette facture de prestation externalisée doit être validée."
+            ]
+          }
+        }
+      ],
+      "negative_families": [
+        {
+          "family": "devis_quote_only",
+          "expected_route": "blocked",
+          "actual_route": "blocked",
+          "variants": {
+            "zh": [
+              "这是 devis 报价单，还没有要付款。",
+              "供应商只发了报价，不应创建服务购买付款。",
+              "这份 estimate 还没确认采购。",
+              "附件是 pro forma，不是应付服务发票。",
+              "请先记录报价，暂不要发起付款审批。"
+            ],
+            "en": [
+              "This is only a quote, not a payment request.",
+              "The supplier sent a devis and purchase is not confirmed.",
+              "This estimate should not create a service purchase payment.",
+              "The attachment is pro forma, not a payable service invoice.",
+              "Record the quote first and do not start payment approval."
+            ],
+            "fr": [
+              "C'est seulement un devis, pas une demande de paiement.",
+              "Le fournisseur a envoyé un devis sans achat confirmé.",
+              "Cette estimation ne doit pas créer un paiement de service.",
+              "La pièce jointe est pro forma, pas une facture payable.",
+              "Enregistre le devis mais ne lance pas l'approbation de paiement."
+            ]
+          }
+        },
+        {
+          "family": "expense_claim_confusion",
+          "expected_route": "expense_claim",
+          "actual_route": "expense_claim",
+          "variants": {
+            "zh": [
+              "我垫付了这张小票，要报销，不是供应商付款。",
+              "这是员工差旅费用 reimbursement。",
+              "这张午餐票据应该走 expense claim。",
+              "个人先付的办公用品需要报销。",
+              "上传的是员工收据，不是 vendor invoice。"
+            ],
+            "en": [
+              "I paid this receipt personally and need reimbursement, not vendor payment.",
+              "This is an employee travel reimbursement.",
+              "The lunch receipt should go through expense claim.",
+              "Office supplies paid personally need reimbursement.",
+              "The upload is an employee receipt, not a vendor invoice."
+            ],
+            "fr": [
+              "J'ai payé ce reçu moi-même, il faut un remboursement.",
+              "C'est un remboursement de déplacement salarié.",
+              "Le reçu de déjeuner doit passer en note de frais.",
+              "Les fournitures payées personnellement doivent être remboursées.",
+              "Le document est un reçu salarié, pas une facture fournisseur."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "route": "ambiguous_payment",
+      "expected_prompt_id": "approval_intake.prepare_approval_submission_card",
+      "expected_tool": "prepare_approval_submission_card",
+      "positive_families": [
+        {
+          "family": "missing_payee_payment",
+          "expected_route": "ambiguous_payment",
+          "actual_route": "ambiguous_payment",
+          "variants": {
+            "zh": [
+              "我要付款，但还没选供应商或附件。",
+              "帮我付一下这笔钱，payee 还不清楚。",
+              "需要发起支付，可是对方是谁没写。",
+              "请处理付款，我还没提供收款方。",
+              "这笔 payment 缺少供应商信息。"
+            ],
+            "en": [
+              "I want to make a payment but have not selected a payee.",
+              "Please pay this amount; the vendor is not clear yet.",
+              "Start a payment, but I did not provide who receives it.",
+              "Handle this payment request without a known supplier.",
+              "This payment is missing payee information."
+            ],
+            "fr": [
+              "Je veux payer, mais le bénéficiaire n'est pas indiqué.",
+              "Merci de payer ce montant, le fournisseur n'est pas clair.",
+              "Lance un paiement sans destinataire précisé.",
+              "Traite cette demande de paiement sans bénéficiaire connu.",
+              "Ce paiement manque d'information sur le payee."
+            ]
+          }
+        },
+        {
+          "family": "unclear_material",
+          "expected_route": "ambiguous_payment",
+          "actual_route": "ambiguous_payment",
+          "variants": {
+            "zh": [
+              "附件可能是付款凭证，也可能是账单，请先确认。",
+              "我想处理这笔 payment，但材料类型不明确。",
+              "这张截图看不出是报销还是供应商付款。",
+              "请帮我判断这个付款入口，该问什么？",
+              "上传文件缺上下文，先不要建正式审批。"
+            ],
+            "en": [
+              "The attachment could be payment proof or a bill; clarify first.",
+              "I want to handle this payment but the material type is unclear.",
+              "This screenshot does not show reimbursement or vendor payment.",
+              "Help decide which payment route needs clarification.",
+              "The upload lacks context; do not create a formal approval yet."
+            ],
+            "fr": [
+              "La pièce jointe peut être une preuve de paiement ou une facture.",
+              "Je veux traiter ce paiement mais le type de document est flou.",
+              "La capture ne montre pas remboursement ou paiement fournisseur.",
+              "Aide à clarifier la route de paiement avant d'agir.",
+              "Le fichier manque de contexte, ne crée pas d'approbation formelle."
+            ]
+          }
+        },
+        {
+          "family": "generic_pay_request",
+          "expected_route": "ambiguous_payment",
+          "actual_route": "ambiguous_payment",
+          "variants": {
+            "zh": [
+              "我要付款。",
+              "请帮我处理支付。",
+              "这个需要 pay 一下。",
+              "帮我发起付款流程，但我还没说用途。",
+              "付款申请需要什么材料？"
+            ],
+            "en": [
+              "I need to pay.",
+              "Please help me process a payment.",
+              "This needs to be paid.",
+              "Start a payment flow, but I have not explained the purpose.",
+              "What material is needed for a payment request?"
+            ],
+            "fr": [
+              "Je dois payer.",
+              "Merci de m'aider à traiter un paiement.",
+              "Il faut payer cela.",
+              "Démarre un paiement, mais je n'ai pas expliqué le contexte.",
+              "Quels documents faut-il pour une demande de paiement ?"
+            ]
+          }
+        }
+      ],
+      "negative_families": [
+        {
+          "family": "known_service_payee",
+          "expected_route": "service_purchase_request",
+          "actual_route": "service_purchase_request",
+          "variants": {
+            "zh": [
+              "请支付供应商 Acme 的云服务发票。",
+              "我要给已识别的咨询供应商付款。",
+              "附件是 Stripe 订阅账单，请走服务购买。",
+              "供应商和金额都有，创建服务采购付款。",
+              "这个 vendor invoice 应进入 service purchase。"
+            ],
+            "en": [
+              "Please pay Acme's cloud service invoice.",
+              "I need to pay the identified consulting supplier.",
+              "The attachment is a Stripe subscription bill for service purchase.",
+              "Vendor and amount are known; create service purchase payment.",
+              "This vendor invoice should enter service purchase."
+            ],
+            "fr": [
+              "Merci de payer la facture cloud du fournisseur Acme.",
+              "Je dois payer le consultant fournisseur identifié.",
+              "La pièce jointe est une facture Stripe pour achat de service.",
+              "Fournisseur et montant connus, crée un paiement de service.",
+              "Cette facture fournisseur doit aller en achat de service."
+            ]
+          }
+        },
+        {
+          "family": "known_expense_receipt",
+          "expected_route": "expense_claim",
+          "actual_route": "expense_claim",
+          "variants": {
+            "zh": [
+              "我要报销这张 Uber 小票。",
+              "员工垫付的午餐收据已上传。",
+              "请创建差旅报销审批草稿。",
+              "这笔个人垫付款有收款方和金额。",
+              "这是 expense reimbursement，不是模糊付款。"
+            ],
+            "en": [
+              "I need reimbursement for this Uber receipt.",
+              "The employee-paid lunch receipt is uploaded.",
+              "Create a travel expense claim draft.",
+              "This personal advance has payee and amount.",
+              "This is expense reimbursement, not an ambiguous payment."
+            ],
+            "fr": [
+              "Je demande le remboursement de ce reçu Uber.",
+              "Le reçu de déjeuner payé par le salarié est joint.",
+              "Crée un brouillon de note de frais de déplacement.",
+              "Cette avance personnelle a un bénéficiaire et un montant.",
+              "C'est un remboursement, pas un paiement ambigu."
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

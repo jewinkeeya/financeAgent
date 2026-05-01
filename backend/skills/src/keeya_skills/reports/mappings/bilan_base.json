@@ -1,0 +1,193 @@
+{
+  "rule_version": "fr_pcg_2026_v1",
+  "report_type": "bilan",
+  "format": "base",
+  "actif_sections": [
+    {
+      "id": "actif_immobilise",
+      "label_fr": "ACTIF IMMOBILISE",
+      "lines": [
+        {
+          "id": "immo_incorporelles",
+          "label_fr": "Immobilisations incorporelles",
+          "line_type": "account_sum",
+          "pcg_brut": ["20"],
+          "pcg_amort": ["280", "290"]
+        },
+        {
+          "id": "immo_corporelles",
+          "label_fr": "Immobilisations corporelles",
+          "line_type": "account_sum",
+          "pcg_brut": ["21"],
+          "pcg_amort": ["281", "291"]
+        },
+        {
+          "id": "immo_financieres",
+          "label_fr": "Immobilisations financieres",
+          "line_type": "account_sum",
+          "pcg_brut": ["26", "27"],
+          "pcg_amort": ["296", "297"]
+        },
+        {
+          "id": "total_actif_immobilise",
+          "label_fr": "Total actif immobilise",
+          "line_type": "formula",
+          "formula": "immo_incorporelles + immo_corporelles + immo_financieres"
+        }
+      ]
+    },
+    {
+      "id": "actif_circulant",
+      "label_fr": "ACTIF CIRCULANT",
+      "lines": [
+        {
+          "id": "stocks_encours",
+          "label_fr": "Stocks et en-cours",
+          "line_type": "account_sum",
+          "pcg_brut": ["31", "32", "33", "34", "35", "37"],
+          "pcg_amort": ["39"]
+        },
+        {
+          "id": "creances_clients",
+          "label_fr": "Clients et comptes rattaches",
+          "line_type": "account_sum",
+          "pcg_brut": ["411", "413", "416", "418"],
+          "pcg_amort": ["491"]
+        },
+        {
+          "id": "autres_creances",
+          "label_fr": "Autres creances",
+          "line_type": "account_sum",
+          "pcg_brut": ["409", "425", "4452", "44566", "44567", "4482", "462", "465", "467"],
+          "pcg_amort": ["496"]
+        },
+        {
+          "id": "vmp",
+          "label_fr": "Valeurs mobilieres de placement",
+          "line_type": "account_sum",
+          "pcg_brut": ["50"],
+          "pcg_amort": ["59"]
+        },
+        {
+          "id": "disponibilites",
+          "label_fr": "Disponibilites",
+          "line_type": "account_sum",
+          "pcg_brut": ["512", "514", "53"],
+          "pcg_amort": []
+        },
+        {
+          "id": "charges_constatees_avance",
+          "label_fr": "Charges constatees d'avance",
+          "line_type": "account_sum",
+          "pcg_brut": ["486"],
+          "pcg_amort": []
+        },
+        {
+          "id": "total_actif_circulant",
+          "label_fr": "Total actif circulant",
+          "line_type": "formula",
+          "formula": "stocks_encours + creances_clients + autres_creances + vmp + disponibilites + charges_constatees_avance"
+        },
+        {
+          "id": "total_general_actif",
+          "label_fr": "TOTAL GENERAL ACTIF",
+          "line_type": "formula",
+          "formula": "total_actif_immobilise + total_actif_circulant"
+        }
+      ]
+    }
+  ],
+  "passif_sections": [
+    {
+      "id": "capitaux_propres",
+      "label_fr": "CAPITAUX PROPRES",
+      "lines": [
+        {
+          "id": "capital",
+          "label_fr": "Capital",
+          "line_type": "account_sum",
+          "pcg_accounts": ["101"],
+          "balance_side": "credit"
+        },
+        {
+          "id": "reserves",
+          "label_fr": "Reserves",
+          "line_type": "account_sum",
+          "pcg_accounts": ["104", "105", "106"],
+          "balance_side": "credit"
+        },
+        {
+          "id": "report_a_nouveau",
+          "label_fr": "Report a nouveau",
+          "line_type": "account_sum",
+          "pcg_accounts": ["110", "119"],
+          "balance_side": "balance"
+        },
+        {
+          "id": "resultat_exercice",
+          "label_fr": "Resultat de l'exercice",
+          "line_type": "injected"
+        },
+        {
+          "id": "total_capitaux_propres",
+          "label_fr": "Total capitaux propres",
+          "line_type": "formula",
+          "formula": "capital + reserves + report_a_nouveau + resultat_exercice"
+        }
+      ]
+    },
+    {
+      "id": "provisions_et_dettes",
+      "label_fr": "PROVISIONS ET DETTES",
+      "lines": [
+        {
+          "id": "provisions_risques_charges",
+          "label_fr": "Provisions pour risques et charges",
+          "line_type": "account_sum",
+          "pcg_accounts": ["15"],
+          "balance_side": "credit"
+        },
+        {
+          "id": "dettes_financieres",
+          "label_fr": "Emprunts et dettes financieres",
+          "line_type": "account_sum",
+          "pcg_accounts": ["16", "17"],
+          "balance_side": "credit"
+        },
+        {
+          "id": "dettes_fournisseurs",
+          "label_fr": "Fournisseurs et comptes rattaches",
+          "line_type": "account_sum",
+          "pcg_accounts": ["401", "403", "404", "405", "408"],
+          "balance_side": "credit"
+        },
+        {
+          "id": "dettes_fiscales_sociales",
+          "label_fr": "Dettes fiscales et sociales",
+          "line_type": "account_sum",
+          "pcg_accounts": ["42", "43", "44"],
+          "balance_side": "credit"
+        },
+        {
+          "id": "autres_dettes",
+          "label_fr": "Autres dettes",
+          "line_type": "account_sum",
+          "pcg_accounts": ["455", "457", "467", "468", "509", "519"],
+          "balance_side": "credit"
+        },
+        {
+          "id": "total_dettes",
+          "label_fr": "Total dettes",
+          "line_type": "formula",
+          "formula": "provisions_risques_charges + dettes_financieres + dettes_fournisseurs + dettes_fiscales_sociales + autres_dettes"
+        },
+        {
+          "id": "total_general_passif",
+          "label_fr": "TOTAL GENERAL PASSIF",
+          "line_type": "formula",
+          "formula": "total_capitaux_propres + total_dettes"
+        }
+      ]
+    }
+  ]
+}

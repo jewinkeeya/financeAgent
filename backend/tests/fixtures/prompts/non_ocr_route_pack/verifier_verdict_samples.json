@@ -1,0 +1,115 @@
+{
+  "case_kind": "verifier_verdict_samples",
+  "samples": [
+    {
+      "sample_id": "verifier_classification_fail_reason_sample",
+      "module_hint": "classification",
+      "prompt_id": "reconciliation.update_classification",
+      "prompt_ref": "prompt:reconciliation.update_classification",
+      "provider_mode": "fake",
+      "verdict": "FAIL",
+      "reason_code": "classification_writeback_verifier_fail"
+    },
+    {
+      "sample_id": "verifier_reconciliation_warn_reason_sample",
+      "module_hint": "reconciliation",
+      "prompt_id": "reconciliation.match_invoice",
+      "prompt_ref": "prompt:reconciliation.match_invoice",
+      "provider_mode": "fake",
+      "verdict": "WARN",
+      "reason_code": "reconciliation_requires_review"
+    },
+    {
+      "sample_id": "verifier_approval_fail_reason_sample",
+      "module_hint": "approval",
+      "prompt_id": "approval.approve_request",
+      "prompt_ref": "prompt:approval.approve_request",
+      "provider_mode": "fake",
+      "verdict": "FAIL",
+      "reason_code": "approval_decision_verifier_fail"
+    },
+    {
+      "sample_id": "verifier_reporting_fail_reason_sample",
+      "module_hint": "reporting",
+      "prompt_id": "reporting.generate_report",
+      "prompt_ref": "prompt:reporting.generate_report",
+      "provider_mode": "fake",
+      "verdict": "FAIL",
+      "reason_code": "report_finalize_verifier_fail"
+    },
+    {
+      "sample_id": "verifier_analysis_pass_reason_sample",
+      "module_hint": "analysis",
+      "prompt_id": "analysis.nl_query",
+      "prompt_ref": "prompt:analysis.nl_query",
+      "provider_mode": "fake",
+      "verdict": "PASS",
+      "reason_code": "analysis_read_only_verifier_pass"
+    },
+    {
+      "sample_id": "verifier_general_pass_reason_sample",
+      "module_hint": "general",
+      "prompt_id": "general.no_tool",
+      "prompt_ref": "prompt:general.no_tool",
+      "provider_mode": "fake",
+      "verdict": "PASS",
+      "reason_code": "general_chat_no_business_write_pass"
+    }
+  ],
+  "approval_intake_samples": [
+    {
+      "sample_id": "verifier_approval_intake_expense_pass_sample",
+      "module_hint": "approval_intake",
+      "prompt_id": "approval_intake.prepare_approval_submission_card",
+      "prompt_ref": "prompt:approval_intake.prepare_approval_submission_card",
+      "provider_mode": "fake",
+      "verdict": "PASS",
+      "reason_code": "expense_intake_draft_card_pass"
+    },
+    {
+      "sample_id": "verifier_approval_intake_expense_warn_sample",
+      "module_hint": "approval_intake",
+      "prompt_id": "approval_intake.prepare_approval_submission_card",
+      "prompt_ref": "prompt:approval_intake.prepare_approval_submission_card",
+      "provider_mode": "fake",
+      "verdict": "WARN",
+      "reason_code": "expense_intake_evidence_requires_review"
+    },
+    {
+      "sample_id": "verifier_approval_intake_service_pass_sample",
+      "module_hint": "approval_intake",
+      "prompt_id": "approval_intake.prepare_approval_submission_card",
+      "prompt_ref": "prompt:approval_intake.prepare_approval_submission_card",
+      "provider_mode": "fake",
+      "verdict": "PASS",
+      "reason_code": "service_purchase_intake_draft_card_pass"
+    },
+    {
+      "sample_id": "verifier_approval_intake_service_fail_sample",
+      "module_hint": "approval_intake",
+      "prompt_id": "approval_intake.prepare_approval_submission_card",
+      "prompt_ref": "prompt:approval_intake.prepare_approval_submission_card",
+      "provider_mode": "fake",
+      "verdict": "FAIL",
+      "reason_code": "service_purchase_intake_missing_payee_fail"
+    },
+    {
+      "sample_id": "verifier_approval_intake_ambiguous_warn_sample",
+      "module_hint": "approval_intake",
+      "prompt_id": "approval_intake.prepare_approval_submission_card",
+      "prompt_ref": "prompt:approval_intake.prepare_approval_submission_card",
+      "provider_mode": "fake",
+      "verdict": "WARN",
+      "reason_code": "ambiguous_payment_intake_clarification_required"
+    },
+    {
+      "sample_id": "verifier_approval_intake_ambiguous_fail_sample",
+      "module_hint": "approval_intake",
+      "prompt_id": "approval_intake.prepare_approval_submission_card",
+      "prompt_ref": "prompt:approval_intake.prepare_approval_submission_card",
+      "provider_mode": "fake",
+      "verdict": "FAIL",
+      "reason_code": "ambiguous_payment_intake_missing_source_fail"
+    }
+  ]
+}

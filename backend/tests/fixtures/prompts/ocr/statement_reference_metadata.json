@@ -1,0 +1,18 @@
+{
+  "sample_id": "ocr_parse_bank_statement_finance_desktop_reference_metadata",
+  "prompt_id": "ocr.parse_bank_statement",
+  "role": "finance",
+  "channel": "desktop",
+  "case_kind": "reference_metadata",
+  "expected_reference": {
+    "prompt_version": "2026-04-14.v1",
+    "prompt_path": "backend/prompts/tasks/ingestion/parse_bank_statement.md",
+    "module_hint": "ocr",
+    "supported_contexts": [
+      "finance:desktop",
+      "finance:team_bot",
+      "owner:desktop",
+      "owner:team_bot"
+    ]
+  }
+}

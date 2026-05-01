@@ -1,0 +1,407 @@
+{
+  "suite": "analysis_sql_50",
+  "owner": "finance-platform",
+  "source_markdown": "public synthetic SQL50 fixture",
+  "samples": [
+    {
+      "sample_id": "analysis_sql_001",
+      "index": 1,
+      "category": "TopN",
+      "question": "本月金额最大的5笔支出是什么？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:company_id, :month_end, :month_start。\n-- 输出解释：id=交易主键（前端明细钻取键）；transaction_date=交易日期（时间轴与筛选）；description=交易摘要（明细展示）；counterparty=往来方（分组维度/筛选）；expense_amount=支出金额（值轴/排序）。\n-- SQL重点：本题以单表过滤或聚合为主，可按 where -> group by -> order by 顺序阅读。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；后续若引入\n-- join，先校验维表基数，避免重复计数。\nselect t.id, t.transaction_date, t.description, t.counterparty, round(abs(t.amount)::numeric,\n  2) as expense_amount\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :month_start\n  and :month_end\n  and t.amount<0\norder by expense_amount desc, t.transaction_date desc\nlimit 5;",
+      "gold_result": "columns=[id,transaction_date,description,counterparty,expense_amount]; sort=expense_amount desc; rows=5"
+    },
+    {
+      "sample_id": "analysis_sql_002",
+      "index": 2,
+      "category": "TopN",
+      "question": "今年到目前为止金额最大的10笔收入是什么？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:as_of_date, :company_id, :ytd_start。\n-- 输出解释：id=交易主键（前端明细钻取键）；transaction_date=交易日期（时间轴与筛选）；description=交易摘要（明细展示）；counterparty=往来方（分组维度/筛选）；income_amount=收入金额（值轴/排序）。\n-- SQL重点：本题以单表过滤或聚合为主，可按 where -> group by -> order by 顺序阅读。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；后续若引入\n-- join，先校验维表基数，避免重复计数。\nselect t.id, t.transaction_date, t.description, t.counterparty, round(t.amount::numeric,\n  2) as income_amount\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :ytd_start\n  and :as_of_date\n  and t.amount>0\norder by income_amount desc, t.transaction_date desc\nlimit 10;",
+      "gold_result": "columns=[id,transaction_date,description,counterparty,income_amount]; sort=income_amount desc; rows=10"
+    },
+    {
+      "sample_id": "analysis_sql_003",
+      "index": 3,
+      "category": "TopN",
+      "question": "Q1 支出最高的5个商户是哪些？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:company_id, :q1_end, :q1_start。\n-- 输出解释：counterparty=往来方（分组维度/筛选）；total_expense=总支出（聚合指标）。\n-- SQL重点：本题以单表过滤或聚合为主，可按 where -> group by -> order by 顺序阅读。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；后续若引入\n-- join，先校验维表基数，避免重复计数。\nselect coalesce(t.counterparty, 'UNKNOWN') as counterparty, round(sum(abs(t.amount))::numeric,\n  2) as total_expense\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :q1_start\n  and :q1_end\n  and t.amount<0\ngroup by 1\norder by total_expense desc\nlimit 5;",
+      "gold_result": "columns=[counterparty,total_expense]; sort=total_expense desc; rows=5"
+    },
+    {
+      "sample_id": "analysis_sql_004",
+      "index": 4,
+      "category": "TopN",
+      "question": "费用最高的前5个PCG科目是什么？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:company_id, :period_from, :period_to。\n-- 输出解释：pcg_account=法国PCG科目（会计维度）；total_expense=总支出（聚合指标）。\n-- SQL重点：多表聚合阅读顺序：先看 from/join 定粒度，再看 where 过滤，再看 group by 维度，最后看指标与 order by。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；join 前确认\n-- transaction_id 粒度唯一，避免重复计数。\nselect c.pcg_account, round(sum(abs(t.amount))::numeric, 2) as total_expense\nfrom transactions t\njoin classifications c on c.transaction_id=t.id\nwhere t.company_id=:company_id\n  and t.transaction_date between :period_from\n  and :period_to\n  and t.amount<0\ngroup by c.pcg_account\norder by total_expense desc\nlimit 5;",
+      "gold_result": "columns=[pcg_account,total_expense]; sort=total_expense desc; rows=5"
+    },
+    {
+      "sample_id": "analysis_sql_005",
+      "index": 5,
+      "category": "TopN",
+      "question": "最近90天单笔收款金额前5名客户是谁？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:as_of_date, :company_id, :last_90d_start。\n-- 输出解释：id=交易主键（前端明细钻取键）；transaction_date=交易日期（时间轴与筛选）；counterparty=往来方（分组维度/筛选）；income_amount=收入金额（值轴/排序）。\n-- SQL重点：本题以单表过滤或聚合为主，可按 where -> group by -> order by 顺序阅读。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；后续若引入\n-- join，先校验维表基数，避免重复计数。\nselect t.id, t.transaction_date, coalesce(t.counterparty, 'UNKNOWN') as counterparty,\n  round(t.amount::numeric, 2) as income_amount\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :last_90d_start\n  and :as_of_date\n  and t.amount>0\norder by income_amount desc, t.transaction_date desc\nlimit 5;",
+      "gold_result": "columns=[id,transaction_date,counterparty,income_amount]; sort=income_amount desc; rows=5"
+    },
+    {
+      "sample_id": "analysis_sql_006",
+      "index": 6,
+      "category": "TopN",
+      "question": "上月退款金额前5的交易有哪些？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:company_id, :prev_month_end, :prev_month_start。\n-- 输出解释：id=交易主键（前端明细钻取键）；transaction_date=交易日期（时间轴与筛选）；description=交易摘要（明细展示）；counterparty=往来方（分组维度/筛选）；refund_amount=退款金额（值轴/排序）。\n-- SQL重点：本题以单表过滤或聚合为主，可按 where -> group by -> order by 顺序阅读。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；后续若引入\n-- join，先校验维表基数，避免重复计数。\nselect t.id, t.transaction_date, t.description, t.counterparty, round(t.amount::numeric,\n  2) as refund_amount\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :prev_month_start\n  and :prev_month_end\n  and t.amount>0\n  and (t.description ilike '%refund%'\n  or t.description ilike '%remboursement%'\n  or t.description ilike '%退款%')\norder by refund_amount desc, t.transaction_date desc\nlimit 5;",
+      "gold_result": "columns=[id,transaction_date,description,counterparty,refund_amount]; sort=refund_amount desc; rows<=5"
+    },
+    {
+      "sample_id": "analysis_sql_007",
+      "index": 7,
+      "category": "TopN",
+      "question": "本季度工资类支出前5笔明细是什么？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:company_id, :quarter_end, :quarter_start。\n-- 输出解释：id=交易主键（前端明细钻取键）；transaction_date=交易日期（时间轴与筛选）；description=交易摘要（明细展示）；counterparty=往来方（分组维度/筛选）；pcg_account=法国PCG科目（会计维度）；payroll_expense=薪酬支出金额（值轴/排序）。\n-- SQL重点：多表查询阅读顺序：先确认 join 键与主表粒度，再看 where 过滤与最终排序。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；join 前确认\n-- transaction_id 粒度唯一，避免重复计数。\nselect t.id, t.transaction_date, t.description, t.counterparty, c.pcg_account,\n  round(abs(t.amount)::numeric, 2) as payroll_expense\nfrom transactions t\njoin classifications c on c.transaction_id=t.id\nwhere t.company_id=:company_id\n  and t.transaction_date between :quarter_start\n  and :quarter_end\n  and t.amount<0\n  and c.pcg_account like '64%'\norder by payroll_expense desc, t.transaction_date desc\nlimit 5;",
+      "gold_result": "columns=[id,transaction_date,description,counterparty,pcg_account,payroll_expense]; sort=payroll_expense desc; rows=5"
+    },
+    {
+      "sample_id": "analysis_sql_008",
+      "index": 8,
+      "category": "TopN",
+      "question": "近6个月月均支出最高的3个类别是什么？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:as_of_date, :company_id, :last_6m_start。\n-- 输出解释：pcg_account=法国PCG科目（会计维度）；avg_month_expense=月均支出（趋势指标）。\n-- SQL重点：with 分步聚合：先在 with 里得到中间结果，再在主查询二次聚合或排序，便于拆解复杂计算；多表聚合阅读顺序：先看 from/join 定粒度，再看\n-- where 过滤，再看 group by 维度，最后看指标与 order by。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；join 前确认\n-- transaction_id 粒度唯一，避免重复计数。\nwith monthly_expense as (select date_trunc('month', t.transaction_date)::date as month_key,\n  c.pcg_account, sum(abs(t.amount)) as month_expense\nfrom transactions t\njoin classifications c on c.transaction_id=t.id\nwhere t.company_id=:company_id\n  and t.transaction_date between :last_6m_start\n  and :as_of_date\n  and t.amount<0\ngroup by 1, 2)\nselect pcg_account, round(avg(month_expense)::numeric, 2) as avg_month_expense\nfrom monthly_expense\ngroup by pcg_account\norder by avg_month_expense desc\nlimit 3;",
+      "gold_result": "columns=[pcg_account,avg_month_expense]; sort=avg_month_expense desc; rows=3"
+    },
+    {
+      "sample_id": "analysis_sql_009",
+      "index": 9,
+      "category": "汇总",
+      "question": "本月总支出是多少？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:company_id, :month_end, :month_start。\n-- 输出解释：total_expense=总支出（聚合指标）。\n-- SQL重点：本题以单表过滤或聚合为主，可按 where -> group by -> order by 顺序阅读。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；后续若引入\n-- join，先校验维表基数，避免重复计数。\nselect round(coalesce(sum(abs(t.amount)), 0)::numeric, 2) as total_expense\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :month_start\n  and :month_end\n  and t.amount<0;",
+      "gold_result": "columns=[total_expense]; rows=1; value>=0"
+    },
+    {
+      "sample_id": "analysis_sql_010",
+      "index": 10,
+      "category": "汇总",
+      "question": "本月总收入是多少？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:company_id, :month_end, :month_start。\n-- 输出解释：total_income=总收入（聚合指标）。\n-- SQL重点：本题以单表过滤或聚合为主，可按 where -> group by -> order by 顺序阅读。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；后续若引入\n-- join，先校验维表基数，避免重复计数。\nselect round(coalesce(sum(t.amount), 0)::numeric, 2) as total_income\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :month_start\n  and :month_end\n  and t.amount>0;",
+      "gold_result": "columns=[total_income]; rows=1; value>=0"
+    },
+    {
+      "sample_id": "analysis_sql_011",
+      "index": 11,
+      "category": "汇总",
+      "question": "Q1 净现金流总额是多少？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:company_id, :q1_end, :q1_start。\n-- 输出解释：net_cash_flow=净现金流（收入-支出）。\n-- SQL重点：本题以单表过滤或聚合为主，可按 where -> group by -> order by 顺序阅读。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；后续若引入\n-- join，先校验维表基数，避免重复计数。\nselect round(coalesce(sum(t.amount), 0)::numeric, 2) as net_cash_flow\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :q1_start\n  and :q1_end;",
+      "gold_result": "columns=[net_cash_flow]; rows=1"
+    },
+    {
+      "sample_id": "analysis_sql_012",
+      "index": 12,
+      "category": "汇总",
+      "question": "今年累计工资支出是多少？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:as_of_date, :company_id, :ytd_start。\n-- 输出解释：payroll_expense_ytd=年初至今薪酬支出（累计）。\n-- SQL重点：多表查询阅读顺序：先确认 join 键与主表粒度，再看 where 过滤与最终排序。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；join 前确认\n-- transaction_id 粒度唯一，避免重复计数。\nselect round(coalesce(sum(abs(t.amount)), 0)::numeric, 2) as payroll_expense_ytd\nfrom transactions t\njoin classifications c on c.transaction_id=t.id\nwhere t.company_id=:company_id\n  and t.transaction_date between :ytd_start\n  and :as_of_date\n  and t.amount<0\n  and c.pcg_account like '64%';",
+      "gold_result": "columns=[payroll_expense_ytd]; rows=1; value>=0"
+    },
+    {
+      "sample_id": "analysis_sql_013",
+      "index": 13,
+      "category": "汇总",
+      "question": "本月平均每笔支出金额是多少？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:company_id, :month_end, :month_start。\n-- 输出解释：avg_expense_per_txn=单笔平均支出（效率指标）。\n-- SQL重点：本题以单表过滤或聚合为主，可按 where -> group by -> order by 顺序阅读。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；后续若引入\n-- join，先校验维表基数，避免重复计数。\nselect round(coalesce(avg(abs(t.amount)), 0)::numeric, 2) as avg_expense_per_txn\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :month_start\n  and :month_end\n  and t.amount<0;",
+      "gold_result": "columns=[avg_expense_per_txn]; rows=1; value>=0"
+    },
+    {
+      "sample_id": "analysis_sql_014",
+      "index": 14,
+      "category": "汇总",
+      "question": "近30天交易笔数是多少？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:as_of_date, :company_id, :last_30d_start。\n-- 输出解释：txn_count_30d=近30天交易笔数（活跃度）。\n-- SQL重点：本题以单表过滤或聚合为主，可按 where -> group by -> order by 顺序阅读。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；后续若引入\n-- join，先校验维表基数，避免重复计数。\nselect count(*) as txn_count_30d\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :last_30d_start\n  and :as_of_date;",
+      "gold_result": "columns=[txn_count_30d]; rows=1; integer>=0"
+    },
+    {
+      "sample_id": "analysis_sql_015",
+      "index": 15,
+      "category": "汇总",
+      "question": "本季度税费相关支出合计是多少？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:company_id, :quarter_end, :quarter_start。\n-- 输出解释：tax_expense_total=税费总支出（合规关注）。\n-- SQL重点：多表查询阅读顺序：先确认 join 键与主表粒度，再看 where 过滤与最终排序。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；join 前确认\n-- transaction_id 粒度唯一，避免重复计数。\nselect round(coalesce(sum(abs(t.amount)), 0)::numeric, 2) as tax_expense_total\nfrom transactions t\njoin classifications c on c.transaction_id=t.id\nwhere t.company_id=:company_id\n  and t.transaction_date between :quarter_start\n  and :quarter_end\n  and t.amount<0\n  and c.pcg_account like '63%';",
+      "gold_result": "columns=[tax_expense_total]; rows=1; value>=0"
+    },
+    {
+      "sample_id": "analysis_sql_016",
+      "index": 16,
+      "category": "汇总",
+      "question": "本月收入与支出的差额是多少？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:company_id, :month_end, :month_start。\n-- 输出解释：income_minus_expense=收支差额（收入-支出）。\n-- SQL重点：本题以单表过滤或聚合为主，可按 where -> group by -> order by 顺序阅读。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；后续若引入\n-- join，先校验维表基数，避免重复计数。\nselect round((coalesce(sum(case when t.amount>0 then t.amount else 0 end),\n  0)-coalesce(sum(case when t.amount<0 then abs(t.amount) else 0 end), 0))::numeric,\n  2) as income_minus_expense\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :month_start\n  and :month_end;",
+      "gold_result": "columns=[income_minus_expense]; rows=1"
+    },
+    {
+      "sample_id": "analysis_sql_017",
+      "index": 17,
+      "category": "趋势",
+      "question": "最近6个月每月总支出趋势如何？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:as_of_date, :company_id, :last_6m_start。\n-- 输出解释：month_key=月份键（时间维度）；total_expense=总支出（聚合指标）。\n-- SQL重点：本题以单表过滤或聚合为主，可按 where -> group by -> order by 顺序阅读。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；后续若引入\n-- join，先校验维表基数，避免重复计数。\nselect date_trunc('month', t.transaction_date)::date as month_key,\n  round(sum(abs(t.amount))::numeric, 2) as total_expense\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :last_6m_start\n  and :as_of_date\n  and t.amount<0\ngroup by 1\norder by month_key;",
+      "gold_result": "columns=[month_key,total_expense]; sort=month_key asc; rows<=6"
+    },
+    {
+      "sample_id": "analysis_sql_018",
+      "index": 18,
+      "category": "趋势",
+      "question": "最近12个月每月净现金流趋势如何？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:as_of_date, :company_id, :last_12m_start。\n-- 输出解释：month_key=月份键（时间维度）；net_cash_flow=净现金流（收入-支出）。\n-- SQL重点：本题以单表过滤或聚合为主，可按 where -> group by -> order by 顺序阅读。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；后续若引入\n-- join，先校验维表基数，避免重复计数。\nselect date_trunc('month', t.transaction_date)::date as month_key, round(sum(t.amount)::numeric,\n  2) as net_cash_flow\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :last_12m_start\n  and :as_of_date\ngroup by 1\norder by month_key;",
+      "gold_result": "columns=[month_key,net_cash_flow]; sort=month_key asc; rows<=12"
+    },
+    {
+      "sample_id": "analysis_sql_019",
+      "index": 19,
+      "category": "趋势",
+      "question": "最近6个月工资支出变化趋势如何？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:as_of_date, :company_id, :last_6m_start。\n-- 输出解释：month_key=月份键（时间维度）；payroll_expense=薪酬支出金额（值轴/排序）。\n-- SQL重点：多表聚合阅读顺序：先看 from/join 定粒度，再看 where 过滤，再看 group by 维度，最后看指标与 order by。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；join 前确认\n-- transaction_id 粒度唯一，避免重复计数。\nselect date_trunc('month', t.transaction_date)::date as month_key,\n  round(sum(abs(t.amount))::numeric, 2) as payroll_expense\nfrom transactions t\njoin classifications c on c.transaction_id=t.id\nwhere t.company_id=:company_id\n  and t.transaction_date between :last_6m_start\n  and :as_of_date\n  and t.amount<0\n  and c.pcg_account like '64%'\ngroup by 1\norder by month_key;",
+      "gold_result": "columns=[month_key,payroll_expense]; sort=month_key asc; rows<=6"
+    },
+    {
+      "sample_id": "analysis_sql_020",
+      "index": 20,
+      "category": "趋势",
+      "question": "近90天每周收入趋势如何？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:as_of_date, :company_id, :last_90d_start。\n-- 输出解释：week_key=周键（周维度）；total_income=总收入（聚合指标）。\n-- SQL重点：本题以单表过滤或聚合为主，可按 where -> group by -> order by 顺序阅读。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；后续若引入\n-- join，先校验维表基数，避免重复计数。\nselect date_trunc('week', t.transaction_date)::date as week_key, round(sum(t.amount)::numeric,\n  2) as total_income\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :last_90d_start\n  and :as_of_date\n  and t.amount>0\ngroup by 1\norder by week_key;",
+      "gold_result": "columns=[week_key,total_income]; sort=week_key asc"
+    },
+    {
+      "sample_id": "analysis_sql_021",
+      "index": 21,
+      "category": "趋势",
+      "question": "本年每月房租支出趋势如何？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:company_id, :this_year_end, :this_year_start。\n-- 输出解释：month_key=月份键（时间维度）；rent_expense=租金支出（专题指标）。\n-- SQL重点：多表聚合阅读顺序：先看 from/join 定粒度，再看 where 过滤，再看 group by 维度，最后看指标与 order by。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；join 前确认\n-- transaction_id 粒度唯一，避免重复计数。\nselect date_trunc('month', t.transaction_date)::date as month_key,\n  round(sum(abs(t.amount))::numeric, 2) as rent_expense\nfrom transactions t\njoin classifications c on c.transaction_id=t.id\nwhere t.company_id=:company_id\n  and t.transaction_date between :this_year_start\n  and :this_year_end\n  and t.amount<0\n  and (c.pcg_account='6132'\n  or t.description ilike '%rent%'\n  or t.description ilike '%loyer%')\ngroup by 1\norder by month_key;",
+      "gold_result": "columns=[month_key,rent_expense]; sort=month_key asc"
+    },
+    {
+      "sample_id": "analysis_sql_022",
+      "index": 22,
+      "category": "趋势",
+      "question": "近6个月商户A交易金额趋势如何？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:as_of_date, :company_id, :last_6m_start, :merchant_name。\n-- 输出解释：month_key=月份键（时间维度）；net_amount=净额（可正可负）。\n-- SQL重点：本题以单表过滤或聚合为主，可按 where -> group by -> order by 顺序阅读。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；后续若引入\n-- join，先校验维表基数，避免重复计数。\nselect date_trunc('month', t.transaction_date)::date as month_key, round(sum(t.amount)::numeric,\n  2) as net_amount\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :last_6m_start\n  and :as_of_date\n  and t.counterparty=:merchant_name\ngroup by 1\norder by month_key;",
+      "gold_result": "columns=[month_key,net_amount]; sort=month_key asc"
+    },
+    {
+      "sample_id": "analysis_sql_023",
+      "index": 23,
+      "category": "趋势",
+      "question": "最近6个月交易笔数趋势如何？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:as_of_date, :company_id, :last_6m_start。\n-- 输出解释：month_key=月份键（时间维度）；txn_count=交易笔数（聚合）。\n-- SQL重点：本题以单表过滤或聚合为主，可按 where -> group by -> order by 顺序阅读。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；后续若引入\n-- join，先校验维表基数，避免重复计数。\nselect date_trunc('month', t.transaction_date)::date as month_key, count(*) as txn_count\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :last_6m_start\n  and :as_of_date\ngroup by 1\norder by month_key;",
+      "gold_result": "columns=[month_key,txn_count]; sort=month_key asc"
+    },
+    {
+      "sample_id": "analysis_sql_024",
+      "index": 24,
+      "category": "趋势",
+      "question": "近6个月平均客单收入趋势如何？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:as_of_date, :company_id, :last_6m_start。\n-- 输出解释：month_key=月份键（时间维度）；avg_income_ticket=客单收入均值（效率指标）。\n-- SQL重点：本题以单表过滤或聚合为主，可按 where -> group by -> order by 顺序阅读。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；后续若引入\n-- join，先校验维表基数，避免重复计数。\nselect date_trunc('month', t.transaction_date)::date as month_key, round(avg(t.amount)::numeric,\n  2) as avg_income_ticket\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :last_6m_start\n  and :as_of_date\n  and t.amount>0\ngroup by 1\norder by month_key;",
+      "gold_result": "columns=[month_key,avg_income_ticket]; sort=month_key asc"
+    },
+    {
+      "sample_id": "analysis_sql_025",
+      "index": 25,
+      "category": "对比",
+      "question": "1月和2月总支出对比如何？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:company_id, :feb_end, :jan_start。\n-- 输出解释：month_key=月份键（时间维度）；total_expense=总支出（聚合指标）。\n-- SQL重点：本题以单表过滤或聚合为主，可按 where -> group by -> order by 顺序阅读。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；后续若引入\n-- join，先校验维表基数，避免重复计数。\nselect to_char(date_trunc('month', t.transaction_date), 'YYYY-MM') as month_key,\n  round(sum(abs(t.amount))::numeric, 2) as total_expense\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :jan_start\n  and :feb_end\n  and t.amount<0\ngroup by 1\norder by month_key;",
+      "gold_result": "columns=[month_key,total_expense]; rows=2"
+    },
+    {
+      "sample_id": "analysis_sql_026",
+      "index": 26,
+      "category": "对比",
+      "question": "Q1 与 Q2 总收入对比如何？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:company_id, :q1_end, :q1_start, :q2_end, :q2_start。\n-- 输出解释：period_key=期间键（时间维度）；total_income=总收入（聚合指标）。\n-- SQL重点：本题以单表过滤或聚合为主，可按 where -> group by -> order by 顺序阅读。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；后续若引入\n-- join，先校验维表基数，避免重复计数。\nselect period_key, round(sum(income_amount)::numeric, 2) as total_income\nfrom (select 'Q1' as period_key, t.amount as income_amount\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :q1_start\n  and :q1_end\n  and t.amount>0\nunion\nall\nselect 'Q2' as period_key, t.amount as income_amount\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :q2_start\n  and :q2_end\n  and t.amount>0) s\ngroup by period_key\norder by period_key;",
+      "gold_result": "columns=[period_key,total_income]; rows=2"
+    },
+    {
+      "sample_id": "analysis_sql_027",
+      "index": 27,
+      "category": "对比",
+      "question": "本月与上月净现金流对比如何？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:company_id, :month_end, :month_start, :prev_month_end,\n-- :prev_month_start。\n-- 输出解释：period_key=期间键（时间维度）；net_cash_flow=净现金流（收入-支出）。\n-- SQL重点：本题以单表过滤或聚合为主，可按 where -> group by -> order by 顺序阅读。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；后续若引入\n-- join，先校验维表基数，避免重复计数。\nselect period_key, round(sum(net_amount)::numeric, 2) as net_cash_flow\nfrom (select 'current_month' as period_key, t.amount as net_amount\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :month_start\n  and :month_end\nunion\nall\nselect 'previous_month' as period_key, t.amount as net_amount\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :prev_month_start\n  and :prev_month_end) s\ngroup by period_key\norder by period_key;",
+      "gold_result": "columns=[period_key,net_cash_flow]; rows=2"
+    },
+    {
+      "sample_id": "analysis_sql_028",
+      "index": 28,
+      "category": "对比",
+      "question": "今年Q1与去年Q1工资支出对比如何？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:company_id, :last_year_q1_end, :last_year_q1_start,\n-- :this_year_q1_end, :this_year_q1_start。\n-- 输出解释：period_key=期间键（时间维度）；payroll_expense=薪酬支出金额（值轴/排序）。\n-- SQL重点：多表聚合阅读顺序：先看 from/join 定粒度，再看 where 过滤，再看 group by 维度，最后看指标与 order by。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；join 前确认\n-- transaction_id 粒度唯一，避免重复计数。\nselect period_key, round(sum(expense_amount)::numeric, 2) as payroll_expense\nfrom (select 'this_year_q1' as period_key, abs(t.amount) as expense_amount\nfrom transactions t\njoin classifications c on c.transaction_id=t.id\nwhere t.company_id=:company_id\n  and t.transaction_date between :this_year_q1_start\n  and :this_year_q1_end\n  and t.amount<0\n  and c.pcg_account like '64%'\nunion\nall\nselect 'last_year_q1' as period_key, abs(t.amount) as expense_amount\nfrom transactions t\njoin classifications c on c.transaction_id=t.id\nwhere t.company_id=:company_id\n  and t.transaction_date between :last_year_q1_start\n  and :last_year_q1_end\n  and t.amount<0\n  and c.pcg_account like '64%') s\ngroup by period_key\norder by period_key;",
+      "gold_result": "columns=[period_key,payroll_expense]; rows=2"
+    },
+    {
+      "sample_id": "analysis_sql_029",
+      "index": 29,
+      "category": "对比",
+      "question": "本月前15天和后15天支出对比如何？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:company_id, :month_end, :month_start。\n-- 输出解释：period_half=半期间标识（上/下半月）；total_expense=总支出（聚合指标）。\n-- SQL重点：case when：用于条件分支与防除零，分母为 0 时返回 0，避免报表异常。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；已使用 case when 防除零，后续改造时保持同口径；后续若引入\n-- join，先校验维表基数，避免重复计数。\nselect period_half, round(sum(abs(t.amount))::numeric, 2) as total_expense\nfrom (select case when extract(DAY\nfrom t.transaction_date)<=15 then 'H1' else 'H2' end as period_half, t.amount\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :month_start\n  and :month_end\n  and t.amount<0) t\ngroup by period_half\norder by period_half;",
+      "gold_result": "columns=[period_half,total_expense]; rows in [1,2]"
+    },
+    {
+      "sample_id": "analysis_sql_030",
+      "index": 30,
+      "category": "对比",
+      "question": "商户A与商户B本季度支出对比如何？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:company_id, :merchant_a, :merchant_b, :quarter_end,\n-- :quarter_start。\n-- 输出解释：counterparty=往来方（分组维度/筛选）；total_expense=总支出（聚合指标）。\n-- SQL重点：本题以单表过滤或聚合为主，可按 where -> group by -> order by 顺序阅读。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；后续若引入\n-- join，先校验维表基数，避免重复计数。\nselect t.counterparty, round(sum(abs(t.amount))::numeric, 2) as total_expense\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :quarter_start\n  and :quarter_end\n  and t.amount<0\n  and t.counterparty in (:merchant_a, :merchant_b)\ngroup by t.counterparty\norder by total_expense desc;",
+      "gold_result": "columns=[counterparty,total_expense]; rows<=2"
+    },
+    {
+      "sample_id": "analysis_sql_031",
+      "index": 31,
+      "category": "对比",
+      "question": "现金与转账两种付款方式金额对比如何？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:company_id, :period_from, :period_to。\n-- 输出解释：payment_type=支付方式（结构维度）；total_expense=总支出（聚合指标）。\n-- SQL重点：本题以单表过滤或聚合为主，可按 where -> group by -> order by 顺序阅读。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；后续若引入\n-- join，先校验维表基数，避免重复计数。\nselect coalesce(t.transaction_type, 'UNKNOWN') as payment_type,\n  round(sum(abs(t.amount))::numeric, 2) as total_expense\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :period_from\n  and :period_to\n  and t.amount<0\n  and coalesce(t.transaction_type, 'UNKNOWN') in ('cash', 'transfer', 'CASH', 'TRANSFER')\ngroup by 1\norder by total_expense desc;",
+      "gold_result": "columns=[payment_type,total_expense]; rows<=4"
+    },
+    {
+      "sample_id": "analysis_sql_032",
+      "index": 32,
+      "category": "对比",
+      "question": "本月前五大类别与上月前五大类别差异如何？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:company_id, :month_end, :month_start, :prev_month_end,\n-- :prev_month_start。\n-- 输出解释：pcg_account=法国PCG科目（会计维度）；curr_expense=本期支出（当前值）；prev_expense=上期支出（对比基线）；delta=差值（当前-对比期）。\n-- SQL重点：with 分步聚合：先在 with 里得到中间结果，再在主查询二次聚合或排序，便于拆解复杂计算；多表聚合阅读顺序：先看 from/join 定粒度，再看\n-- where 过滤，再看 group by 维度，最后看指标与 order by。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；join 前确认\n-- transaction_id 粒度唯一，避免重复计数。\nwith curr as (select c.pcg_account, round(sum(abs(t.amount))::numeric, 2) as curr_expense\nfrom transactions t\njoin classifications c on c.transaction_id=t.id\nwhere t.company_id=:company_id\n  and t.transaction_date between :month_start\n  and :month_end\n  and t.amount<0\ngroup by c.pcg_account), prev as (select c.pcg_account, round(sum(abs(t.amount))::numeric,\n  2) as prev_expense\nfrom transactions t\njoin classifications c on c.transaction_id=t.id\nwhere t.company_id=:company_id\n  and t.transaction_date between :prev_month_start\n  and :prev_month_end\n  and t.amount<0\ngroup by c.pcg_account)\nselect coalesce(curr.pcg_account, prev.pcg_account) as pcg_account, coalesce(curr.curr_expense,\n  0) as curr_expense, coalesce(prev.prev_expense, 0) as prev_expense,\n  round((coalesce(curr.curr_expense, 0)-coalesce(prev.prev_expense, 0))::numeric, 2) as delta\nfrom curr\nfull\njoin prev on curr.pcg_account=prev.pcg_account\norder by curr_expense desc\nlimit 5;",
+      "gold_result": "columns=[pcg_account,curr_expense,prev_expense,delta]; sort=curr_expense desc; rows=5"
+    },
+    {
+      "sample_id": "analysis_sql_033",
+      "index": 33,
+      "category": "占比",
+      "question": "本月房租占总支出的比例是多少？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:company_id, :month_end, :month_start。\n-- 输出解释：rent_expense=租金支出（专题指标）；total_expense=总支出（聚合指标）；rent_ratio=租金占比（结构指标）。\n-- SQL重点：with 分步聚合：先在 with 里得到中间结果，再在主查询二次聚合或排序，便于拆解复杂计算；多表查询阅读顺序：先确认 join 键与主表粒度，再看\n-- where 过滤与最终排序。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；join 前确认\n-- transaction_id 粒度唯一，避免重复计数。\nwith s as (select sum(case when t.amount<0 then abs(t.amount) else 0 end) as total_expense,\n  sum(case when t.amount<0\n  and (c.pcg_account='6132'\n  or t.description ilike '%rent%'\n  or t.description ilike '%loyer%') then abs(t.amount) else 0 end) as rent_expense\nfrom transactions t\nleft\njoin classifications c on c.transaction_id=t.id\nwhere t.company_id=:company_id\n  and t.transaction_date between :month_start\n  and :month_end)\nselect round(rent_expense::numeric, 2) as rent_expense, round(total_expense::numeric,\n  2) as total_expense, round(case when total_expense=0 then 0\n  else rent_expense/total_expense end::numeric, 4) as rent_ratio\nfrom s;",
+      "gold_result": "columns=[rent_expense,total_expense,rent_ratio]; rows=1; 0<=rent_ratio<=1"
+    },
+    {
+      "sample_id": "analysis_sql_034",
+      "index": 34,
+      "category": "占比",
+      "question": "本月工资相关支出占比是多少？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:company_id, :month_end, :month_start。\n-- 输出解释：payroll_expense=薪酬支出金额（值轴/排序）；total_expense=总支出（聚合指标）；payroll_ratio=薪酬占比（结构指标）。\n-- SQL重点：with 分步聚合：先在 with 里得到中间结果，再在主查询二次聚合或排序，便于拆解复杂计算；多表查询阅读顺序：先确认 join 键与主表粒度，再看\n-- where 过滤与最终排序。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；join 前确认\n-- transaction_id 粒度唯一，避免重复计数。\nwith s as (select sum(case when t.amount<0 then abs(t.amount) else 0 end) as total_expense,\n  sum(case when t.amount<0\n  and c.pcg_account like '64%' then abs(t.amount) else 0 end) as payroll_expense\nfrom transactions t\nleft\njoin classifications c on c.transaction_id=t.id\nwhere t.company_id=:company_id\n  and t.transaction_date between :month_start\n  and :month_end)\nselect round(payroll_expense::numeric, 2) as payroll_expense, round(total_expense::numeric,\n  2) as total_expense, round(case when total_expense=0 then 0\n  else payroll_expense/total_expense end::numeric, 4) as payroll_ratio\nfrom s;",
+      "gold_result": "columns=[payroll_expense,total_expense,payroll_ratio]; rows=1; 0<=payroll_ratio<=1"
+    },
+    {
+      "sample_id": "analysis_sql_035",
+      "index": 35,
+      "category": "占比",
+      "question": "本季度前5大商户支出占比是多少？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:company_id, :quarter_end, :quarter_start。\n-- 输出解释：counterparty=往来方（分组维度/筛选）；expense_amount=支出金额（值轴/排序）；expense_ratio=支出占比（结构指标）。\n-- SQL重点：with 分步聚合：先在 with 里得到中间结果，再在主查询二次聚合或排序，便于拆解复杂计算；多表聚合阅读顺序：先看 from/join 定粒度，再看\n-- where 过滤，再看 group by 维度，最后看指标与 order by。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；join 前确认\n-- transaction_id 粒度唯一，避免重复计数。\nwith m as (select coalesce(t.counterparty, 'UNKNOWN') as counterparty,\n  sum(abs(t.amount)) as expense_amount\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :quarter_start\n  and :quarter_end\n  and t.amount<0\ngroup by 1), t0 as (select sum(expense_amount) as total_expense\nfrom m)\nselect m.counterparty, round(m.expense_amount::numeric, 2) as expense_amount, round(case\n  when t0.total_expense=0 then 0 else m.expense_amount/t0.total_expense end::numeric,\n  4) as expense_ratio\nfrom m\ncross\njoin t0\norder by expense_amount desc\nlimit 5;",
+      "gold_result": "columns=[counterparty,expense_amount,expense_ratio]; rows=5; sort=expense_amount desc"
+    },
+    {
+      "sample_id": "analysis_sql_036",
+      "index": 36,
+      "category": "占比",
+      "question": "本月各PCG费用科目占比如何？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:company_id, :month_end, :month_start。\n-- 输出解释：pcg_account=法国PCG科目（会计维度）；expense_amount=支出金额（值轴/排序）；expense_ratio=支出占比（结构指标）。\n-- SQL重点：with 分步聚合：先在 with 里得到中间结果，再在主查询二次聚合或排序，便于拆解复杂计算；多表聚合阅读顺序：先看 from/join 定粒度，再看\n-- where 过滤，再看 group by 维度，最后看指标与 order by。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；join 前确认\n-- transaction_id 粒度唯一，避免重复计数。\nwith m as (select c.pcg_account, sum(abs(t.amount)) as expense_amount\nfrom transactions t\njoin classifications c on c.transaction_id=t.id\nwhere t.company_id=:company_id\n  and t.transaction_date between :month_start\n  and :month_end\n  and t.amount<0\ngroup by c.pcg_account), t0 as (select sum(expense_amount) as total_expense\nfrom m)\nselect m.pcg_account, round(m.expense_amount::numeric, 2) as expense_amount, round(case\n  when t0.total_expense=0 then 0 else m.expense_amount/t0.total_expense end::numeric,\n  4) as expense_ratio\nfrom m\ncross\njoin t0\norder by expense_amount desc;",
+      "gold_result": "columns=[pcg_account,expense_amount,expense_ratio]; sum(expense_ratio)≈1"
+    },
+    {
+      "sample_id": "analysis_sql_037",
+      "index": 37,
+      "category": "占比",
+      "question": "本月收入来源（客户维度）占比如何？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:company_id, :month_end, :month_start。\n-- 输出解释：counterparty=往来方（分组维度/筛选）；income_amount=收入金额（值轴/排序）；income_ratio=收入占比（结构指标）。\n-- SQL重点：with 分步聚合：先在 with 里得到中间结果，再在主查询二次聚合或排序，便于拆解复杂计算；多表聚合阅读顺序：先看 from/join 定粒度，再看\n-- where 过滤，再看 group by 维度，最后看指标与 order by。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；join 前确认\n-- transaction_id 粒度唯一，避免重复计数。\nwith m as (select coalesce(t.counterparty, 'UNKNOWN') as counterparty,\n  sum(t.amount) as income_amount\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :month_start\n  and :month_end\n  and t.amount>0\ngroup by 1), t0 as (select sum(income_amount) as total_income\nfrom m)\nselect m.counterparty, round(m.income_amount::numeric, 2) as income_amount, round(case\n  when t0.total_income=0 then 0 else m.income_amount/t0.total_income end::numeric,\n  4) as income_ratio\nfrom m\ncross\njoin t0\norder by income_amount desc;",
+      "gold_result": "columns=[counterparty,income_amount,income_ratio]; sum(income_ratio)≈1"
+    },
+    {
+      "sample_id": "analysis_sql_038",
+      "index": 38,
+      "category": "占比",
+      "question": "经营性与非经营性支出占比如何？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:company_id, :period_from, :period_to。\n-- 输出解释：expense_type=费用类型（经营/非经营）；expense_amount=支出金额（值轴/排序）；expense_ratio=支出占比（结构指标）。\n-- SQL重点：with 分步聚合：先在 with 里得到中间结果，再在主查询二次聚合或排序，便于拆解复杂计算；case when：用于条件分支与防除零，分母为 0 时返回\n-- 0，避免报表异常；多表聚合阅读顺序：先看 from/join 定粒度，再看 where 过滤，再看 group by 维度，最后看指标与 order by。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；已使用 case when 防除零，后续改造时保持同口径；join 前确认\n-- transaction_id 粒度唯一，避免重复计数。\nwith m as (select case when c.pcg_account ~ '^6[0-5]' then 'operating'\n  else 'non_operating' end as expense_type, sum(abs(t.amount)) as expense_amount\nfrom transactions t\nleft\njoin classifications c on c.transaction_id=t.id\nwhere t.company_id=:company_id\n  and t.transaction_date between :period_from\n  and :period_to\n  and t.amount<0\ngroup by 1), t0 as (select sum(expense_amount) as total_expense\nfrom m)\nselect m.expense_type, round(m.expense_amount::numeric, 2) as expense_amount, round(case\n  when t0.total_expense=0 then 0 else m.expense_amount/t0.total_expense end::numeric,\n  4) as expense_ratio\nfrom m\ncross\njoin t0\norder by expense_amount desc;",
+      "gold_result": "columns=[expense_type,expense_amount,expense_ratio]; rows<=2"
+    },
+    {
+      "sample_id": "analysis_sql_039",
+      "index": 39,
+      "category": "异常",
+      "question": "本月是否存在超过均值3倍的大额支出？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:company_id, :month_end, :month_start。\n-- 输出解释：id=交易主键（前端明细钻取键）；transaction_date=交易日期（时间轴与筛选）；description=交易摘要（明细展示）；counterparty=往来方（分组维度/筛选）；expense_amount=支出金额（值轴/排序）；multiple_of_avg=相对均值倍数（异常强度）。\n-- SQL重点：with 分步聚合：先在 with 里得到中间结果，再在主查询二次聚合或排序，便于拆解复杂计算；多表查询阅读顺序：先确认 join 键与主表粒度，再看\n-- where 过滤与最终排序。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；join 前确认\n-- transaction_id 粒度唯一，避免重复计数。\nwith b as (select avg(abs(t.amount)) as avg_expense\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :month_start\n  and :month_end\n  and t.amount<0)\nselect t.id, t.transaction_date, t.description, t.counterparty, round(abs(t.amount)::numeric,\n  2) as expense_amount, round((abs(t.amount)/nullif(b.avg_expense, 0))::numeric,\n  2) as multiple_of_avg\nfrom transactions t\ncross\njoin b\nwhere t.company_id=:company_id\n  and t.transaction_date between :month_start\n  and :month_end\n  and t.amount<0\n  and abs(t.amount)>=3*b.avg_expense\norder by expense_amount desc;",
+      "gold_result": "columns=[id,transaction_date,description,counterparty,expense_amount,multiple_of_avg]; rule=multiple_of_avg>=3"
+    },
+    {
+      "sample_id": "analysis_sql_040",
+      "index": 40,
+      "category": "异常",
+      "question": "最近90天是否存在疑似重复付款？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:as_of_date, :company_id, :last_90d_start。\n-- 输出解释：day_key=日期键（日维度）；counterparty=往来方（分组维度/筛选）；amount_abs=绝对金额（去方向）；tx_count=交易笔数（聚合）；first_at=首次发生时间（行为起点）；last_at=最近发生时间（行为终点）。\n-- SQL重点：本题以单表过滤或聚合为主，可按 where -> group by -> order by 顺序阅读。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；后续若引入\n-- join，先校验维表基数，避免重复计数。\nselect date_trunc('day', t.transaction_date)::date as day_key, coalesce(t.counterparty,\n  'UNKNOWN') as counterparty, round(abs(t.amount)::numeric, 2) as amount_abs,\n  count(*) as tx_count, min(t.transaction_date) as first_at, max(t.transaction_date) as last_at\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :last_90d_start\n  and :as_of_date\n  and t.amount<0\ngroup by day_key, counterparty, amount_abs\nhaving count(*)>=2\norder by tx_count desc, amount_abs desc\nlimit 100;",
+      "gold_result": "columns=[day_key,counterparty,amount_abs,tx_count,first_at,last_at]; rule=tx_count>=2"
+    },
+    {
+      "sample_id": "analysis_sql_041",
+      "index": 41,
+      "category": "异常",
+      "question": "本月是否有金额异常但分类置信度低的交易？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:abnormal_amount, :company_id, :low_conf_threshold, :month_end,\n-- :month_start。\n-- 输出解释：id=交易主键（前端明细钻取键）；transaction_date=交易日期（时间轴与筛选）；description=交易摘要（明细展示）；counterparty=往来方（分组维度/筛选）；expense_amount=支出金额（值轴/排序）；pcg_account=法国PCG科目（会计维度）；confidence=结果置信度（模型解释）。\n-- SQL重点：多表查询阅读顺序：先确认 join 键与主表粒度，再看 where 过滤与最终排序。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；join 前确认\n-- transaction_id 粒度唯一，避免重复计数。\nselect t.id, t.transaction_date, t.description, t.counterparty, round(abs(t.amount)::numeric,\n  2) as expense_amount, c.pcg_account, c.confidence\nfrom transactions t\njoin classifications c on c.transaction_id=t.id\nwhere t.company_id=:company_id\n  and t.transaction_date between :month_start\n  and :month_end\n  and t.amount<0\n  and abs(t.amount)>=:abnormal_amount\n  and c.confidence<:low_conf_threshold\norder by expense_amount desc, c.confidence asc;",
+      "gold_result": "columns=[id,transaction_date,description,counterparty,expense_amount,pcg_account,confidence]; rule=confidence<threshold"
+    },
+    {
+      "sample_id": "analysis_sql_042",
+      "index": 42,
+      "category": "异常",
+      "question": "最近30天是否有周末异常大额交易？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:abnormal_amount, :as_of_date, :company_id, :last_30d_start。\n-- 输出解释：id=交易主键（前端明细钻取键）；transaction_date=交易日期（时间轴与筛选）；description=交易摘要（明细展示）；counterparty=往来方（分组维度/筛选）；amount_abs=绝对金额（去方向）。\n-- SQL重点：本题以单表过滤或聚合为主，可按 where -> group by -> order by 顺序阅读。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；后续若引入\n-- join，先校验维表基数，避免重复计数。\nselect t.id, t.transaction_date, t.description, t.counterparty, round(abs(t.amount)::numeric,\n  2) as amount_abs\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :last_30d_start\n  and :as_of_date\n  and extract(ISODOW\nfrom t.transaction_date) in (6, 7)\n  and abs(t.amount)>=:abnormal_amount\norder by amount_abs desc, t.transaction_date desc;",
+      "gold_result": "columns=[id,transaction_date,description,counterparty,amount_abs]; rule=weekend and amount_abs>=threshold"
+    },
+    {
+      "sample_id": "analysis_sql_043",
+      "index": 43,
+      "category": "异常",
+      "question": "近6个月每月最大支出是否异常波动？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:as_of_date, :company_id, :last_6m_start, :volatility_threshold。\n-- 输出解释：month_key=月份键（时间维度）；max_expense=最大支出值（极值）；prev_max_expense=上期最大支出（对比基线）；change_ratio=变动比例（环比/同比）。\n-- SQL重点：with 分步聚合：先在 with 里得到中间结果，再在主查询二次聚合或排序，便于拆解复杂计算；窗口函数\n-- over(...)：不丢明细行即可完成排名或环比；partition by 定分组，order by 定顺序。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；后续若引入\n-- join，先校验维表基数，避免重复计数。\nwith monthly_max as (select date_trunc('month', t.transaction_date)::date as month_key,\n  max(abs(t.amount)) as max_expense\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :last_6m_start\n  and :as_of_date\n  and t.amount<0\ngroup by 1), lagged as (select month_key, max_expense,\n  lag(max_expense) over (order by month_key) as prev_max_expense\nfrom monthly_max)\nselect month_key, round(max_expense::numeric, 2) as max_expense,\n  round(prev_max_expense::numeric, 2) as prev_max_expense, round(case\n  when prev_max_expense is null\n  or prev_max_expense=0 then null\n    else (max_expense-prev_max_expense)/prev_max_expense end::numeric, 4) as change_ratio\nfrom lagged\nwhere prev_max_expense is not null\n  and abs((max_expense-prev_max_expense)/nullif(prev_max_expense, 0))>=:volatility_threshold\norder by month_key desc;",
+      "gold_result": "columns=[month_key,max_expense,prev_max_expense,change_ratio]; rule=abs(change_ratio)>=threshold"
+    },
+    {
+      "sample_id": "analysis_sql_044",
+      "index": 44,
+      "category": "异常",
+      "question": "本月是否有同商户短时连续扣款异常？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:company_id, :min_amount, :month_end, :month_start。\n-- 输出解释：id=交易主键（前端明细钻取键）；transaction_date=交易日期（时间轴与筛选）；counterparty=往来方（分组维度/筛选）；description=交易摘要（明细展示）；amount_abs=绝对金额（去方向）；prev_txn_at=上次发生时间（间隔计算）；gap_minutes=时间间隔分钟数（异常检测）。\n-- SQL重点：with 分步聚合：先在 with 里得到中间结果，再在主查询二次聚合或排序，便于拆解复杂计算；窗口函数\n-- over(...)：不丢明细行即可完成排名或环比；partition by 定分组，order by 定顺序。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；后续若引入\n-- join，先校验维表基数，避免重复计数。\nwith seq as (select t.id, t.transaction_date, t.counterparty, t.description,\n  abs(t.amount) as amount_abs, lag(t.transaction_date) over (partition by t.counterparty\norder by t.transaction_date, t.id) as prev_txn_at\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :month_start\n  and :month_end\n  and t.amount<0)\nselect id, transaction_date, counterparty, description, round(amount_abs::numeric,\n  2) as amount_abs, prev_txn_at, extract(EPOCH\nfrom (transaction_date-prev_txn_at))/60.0 as gap_minutes\nfrom seq\nwhere prev_txn_at is not null\n  and (transaction_date-prev_txn_at)<=interval '60 minutes'\n  and amount_abs>=:min_amount\norder by counterparty, transaction_date;",
+      "gold_result": "columns=[id,transaction_date,counterparty,description,amount_abs,prev_txn_at,gap_minutes]; rule=gap_minutes<=60"
+    },
+    {
+      "sample_id": "analysis_sql_045",
+      "index": 45,
+      "category": "现金流",
+      "question": "最近6个月经营净现金流分别是多少？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:as_of_date, :company_id, :last_6m_start。\n-- 输出解释：month_key=月份键（时间维度）；operating_net_cash_flow=经营性净现金流（核心经营质量）。\n-- SQL重点：多表聚合阅读顺序：先看 from/join 定粒度，再看 where 过滤，再看 group by 维度，最后看指标与 order by。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；join 前确认\n-- transaction_id 粒度唯一，避免重复计数。\nselect date_trunc('month', t.transaction_date)::date as month_key, round(sum(case\n  when c.pcg_account like '7%' then t.amount when c.pcg_account like '6%' then t.amount\n  else 0 end)::numeric, 2) as operating_net_cash_flow\nfrom transactions t\njoin classifications c on c.transaction_id=t.id\nwhere t.company_id=:company_id\n  and t.transaction_date between :last_6m_start\n  and :as_of_date\ngroup by 1\norder by month_key;",
+      "gold_result": "columns=[month_key,operating_net_cash_flow]; sort=month_key asc"
+    },
+    {
+      "sample_id": "analysis_sql_046",
+      "index": 46,
+      "category": "现金流",
+      "question": "本季度每月收入、支出、净现金流三列明细是什么？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:company_id, :quarter_end, :quarter_start。\n-- 输出解释：month_key=月份键（时间维度）；cash_in=流入笔数（交易量）；cash_out=流出笔数（交易量）；net_cash_flow=净现金流（收入-支出）。\n-- SQL重点：本题以单表过滤或聚合为主，可按 where -> group by -> order by 顺序阅读。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；后续若引入\n-- join，先校验维表基数，避免重复计数。\nselect date_trunc('month', t.transaction_date)::date as month_key, round(sum(case\n  when t.amount>0 then t.amount else 0 end)::numeric, 2) as cash_in, round(sum(case\n  when t.amount<0 then abs(t.amount) else 0 end)::numeric, 2) as cash_out,\n  round(sum(t.amount)::numeric, 2) as net_cash_flow\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :quarter_start\n  and :quarter_end\ngroup by 1\norder by month_key;",
+      "gold_result": "columns=[month_key,cash_in,cash_out,net_cash_flow]; sort=month_key asc"
+    },
+    {
+      "sample_id": "analysis_sql_047",
+      "index": 47,
+      "category": "现金流",
+      "question": "本月现金流入前5来源是什么？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:company_id, :month_end, :month_start。\n-- 输出解释：counterparty=往来方（分组维度/筛选）；cash_in_amount=流入金额（聚合）。\n-- SQL重点：本题以单表过滤或聚合为主，可按 where -> group by -> order by 顺序阅读。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；后续若引入\n-- join，先校验维表基数，避免重复计数。\nselect coalesce(t.counterparty, 'UNKNOWN') as counterparty, round(sum(t.amount)::numeric,\n  2) as cash_in_amount\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :month_start\n  and :month_end\n  and t.amount>0\ngroup by 1\norder by cash_in_amount desc\nlimit 5;",
+      "gold_result": "columns=[counterparty,cash_in_amount]; sort=cash_in_amount desc; rows=5"
+    },
+    {
+      "sample_id": "analysis_sql_048",
+      "index": 48,
+      "category": "现金流",
+      "question": "本月现金流出前5用途是什么？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:company_id, :month_end, :month_start。\n-- 输出解释：pcg_account=法国PCG科目（会计维度）；cash_out_amount=流出金额（聚合）。\n-- SQL重点：多表聚合阅读顺序：先看 from/join 定粒度，再看 where 过滤，再看 group by 维度，最后看指标与 order by。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；join 前确认\n-- transaction_id 粒度唯一，避免重复计数。\nselect c.pcg_account, round(sum(abs(t.amount))::numeric, 2) as cash_out_amount\nfrom transactions t\njoin classifications c on c.transaction_id=t.id\nwhere t.company_id=:company_id\n  and t.transaction_date between :month_start\n  and :month_end\n  and t.amount<0\ngroup by c.pcg_account\norder by cash_out_amount desc\nlimit 5;",
+      "gold_result": "columns=[pcg_account,cash_out_amount]; sort=cash_out_amount desc; rows=5"
+    },
+    {
+      "sample_id": "analysis_sql_049",
+      "index": 49,
+      "category": "现金流",
+      "question": "本月日维度净现金流趋势如何？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:company_id, :month_end, :month_start。\n-- 输出解释：day_key=日期键（日维度）；net_cash_flow=净现金流（收入-支出）。\n-- SQL重点：本题以单表过滤或聚合为主，可按 where -> group by -> order by 顺序阅读。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；后续若引入\n-- join，先校验维表基数，避免重复计数。\nselect t.transaction_date::date as day_key, round(sum(t.amount)::numeric, 2) as net_cash_flow\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :month_start\n  and :month_end\ngroup by 1\norder by day_key;",
+      "gold_result": "columns=[day_key,net_cash_flow]; sort=day_key asc"
+    },
+    {
+      "sample_id": "analysis_sql_050",
+      "index": 50,
+      "category": "现金流",
+      "question": "本月期初与期末余额变化与净现金流是否一致？",
+      "gold_sql": "-- 参数口径：时间参数按闭区间（起点含、终点含）；:month_start=当月首日 00:00:00（含），:as_of_date=统计日\n-- 23:59:59（含）；本题参数：:company_id, :month_end, :month_start。\n-- 输出解释：opening_balance=期初余额（报表起点）；closing_balance=期末余额（报表终点）；net_cash_flow=净现金流（收入-支出）；balance_change=余额变化额（期末-期初）；delta=差值（当前-对比期）。\n-- SQL重点：with 分步聚合：先在 with 里得到中间结果，再在主查询二次聚合或排序，便于拆解复杂计算；窗口函数\n-- over(...)：不丢明细行即可完成排名或环比；partition by 定分组，order by 定顺序。\n-- 易错点：amount>0 表示流入，amount<0 表示流出，金额方向不能反；若新增占比或环比计算，必须使用 case when 防除零；后续若引入\n-- join，先校验维表基数，避免重复计数。\nwith scoped as (select t.id, t.transaction_date, t.balance, t.amount,\n  row_number() over (order by t.transaction_date, t.id) as rn_asc,\n  row_number() over (order by t.transaction_date desc, t.id desc) as rn_desc\nfrom transactions t\nwhere t.company_id=:company_id\n  and t.transaction_date between :month_start\n  and :month_end)\nselect round(max(case when rn_asc=1 then balance end)::numeric, 2) as opening_balance,\n  round(max(case when rn_desc=1 then balance end)::numeric, 2) as closing_balance,\n  round(sum(amount)::numeric, 2) as net_cash_flow, round((max(case when rn_desc=1\n  then balance end)-max(case when rn_asc=1 then balance end))::numeric, 2) as balance_change,\n  round((max(case when rn_desc=1 then balance end)-max(case when rn_asc=1\n  then balance end)-sum(amount))::numeric, 2) as delta\nfrom scoped;",
+      "gold_result": "columns=[opening_balance,closing_balance,net_cash_flow,balance_change,delta]; rule=abs(delta)<=0.01"
+    }
+  ]
+}

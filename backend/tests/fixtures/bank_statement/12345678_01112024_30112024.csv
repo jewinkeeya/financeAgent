@@ -1,0 +1,4 @@
+Date,Description,Amount,Currency,Balance
+2024-11-01,Cotisation bancaire,-12.50,EUR,987.50
+2024-11-15,Virement client,2000.00,EUR,2987.50
+2024-11-30,Paiement carte restaurant,-45.90,EUR,2941.60
